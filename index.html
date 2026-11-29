@@ -4007,6 +4007,53 @@
       return tmp.innerHTML;
     }
 
+    const SAFARI_GATE_I18N_KEYS = ['safari_gate_title', 'safari_gate_body', 'safari_gate_btn'];
+
+    function setSafariGateText(map) {
+      SAFARI_GATE_I18N_KEYS.forEach((key) => {
+        const el = document.querySelector('[data-i18n="' + key + '"]');
+        if (el && map[key]) el.textContent = map[key];
+      });
+    }
+
+    /** Safari 引导门：强制跟当前 IP/地区语言（不等空闲翻译） */
+    async function applySafariGateI18n(code) {
+      const use = code || lang || 'en';
+      const zhPack = {
+        safari_gate_title: i18n.zh?.safari_gate_title || 'VirtualStarAI · 请用 Safari 打开',
+        safari_gate_body: i18n.zh?.safari_gate_body || '',
+        safari_gate_btn: i18n.zh?.safari_gate_btn || '使用 Safari 打开 VirtualStarAI',
+      };
+      const enPack = {
+        safari_gate_title: i18n.en?.safari_gate_title || 'VirtualStarAI · Open in Safari',
+        safari_gate_body: i18n.en?.safari_gate_body || '',
+        safari_gate_btn: i18n.en?.safari_gate_btn || 'Open VirtualStarAI in Safari',
+      };
+      if (use === 'zh' || use === 'zh-TW') {
+        setSafariGateText(zhPack);
+        return;
+      }
+      if (use === 'en') {
+        setSafariGateText(enPack);
+        return;
+      }
+      // 其它语种：立刻按 IP 语言翻译弹窗（优先于整站空闲翻译）
+      const out = {};
+      await Promise.all(SAFARI_GATE_I18N_KEYS.map(async (key) => {
+        const src = enPack[key];
+        try {
+          out[key] = (await translateCached(src, use)) || src;
+        } catch (_) {
+          out[key] = src;
+        }
+      }));
+      if ((code || lang) === use) {
+        if (!i18n[use]) i18n[use] = Object.assign({}, i18n.en || {});
+        Object.assign(i18n[use], out);
+        setSafariGateText(out);
+      }
+    }
+
     function applyI18n() {
       const cl = contentLang();
       const meta = worldLangMeta(lang);
@@ -4014,6 +4061,8 @@
       const isRtl = meta.dir === 'rtl';
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
+        // Safari 门由 applySafariGateI18n 专门处理，避免先被英文底包刷掉
+        if (SAFARI_GATE_I18N_KEYS.includes(key)) return;
         const value = t(key);
         if (value == null || value === '') return;
         if (key === 'hero_title') {
@@ -4050,6 +4099,8 @@
       if (document.getElementById('panel-pulse')?.classList.contains('active')) renderPulsePage();
       refreshUpdatedDate();
       fillLangPicker();
+      // Safari 引导门文案立即跟 IP 语言
+      applySafariGateI18n(lang);
       // 长文翻译与语言包补齐放到空闲时段，避免首屏卡顿
       const deferHeavy = () => {
         localizeAllReadingContent(lang);
@@ -6650,6 +6701,11 @@
       }
 
       document.documentElement.classList.add('need-safari');
+      // 进门先按时区/预标语言刷文案，避免一直停在英文
+      try {
+        const pre = document.documentElement.getAttribute('data-pre-lang') || langFromTimezone() || lang;
+        if (pre) applySafariGateI18n(pre);
+      } catch (_) {}
       const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
         'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=6'
       );
