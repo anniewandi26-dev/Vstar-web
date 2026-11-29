@@ -4016,8 +4016,8 @@
       });
     }
 
-    /** Safari 引导门：强制跟当前 IP/地区语言（不等空闲翻译） */
-    async function applySafariGateI18n(code) {
+    /** Safari 引导门：同步刷中英，其它语种后台译（不堵首屏） */
+    function applySafariGateI18n(code) {
       const use = code || lang || 'en';
       const zhPack = {
         safari_gate_title: i18n.zh?.safari_gate_title || 'VirtualStarAI · 请用 Safari 打开',
@@ -4033,35 +4033,43 @@
         setSafariGateText(zhPack);
         return;
       }
-      if (use === 'en') {
-        setSafariGateText(enPack);
-        return;
-      }
-      // 其它语种：立刻按 IP 语言翻译弹窗（优先于整站空闲翻译）
-      const out = {};
-      await Promise.all(SAFARI_GATE_I18N_KEYS.map(async (key) => {
-        const src = enPack[key];
+      setSafariGateText(enPack);
+      if (use === 'en') return;
+      // 非中英：先显示英文，再后台翻译，避免卡住
+      Promise.all(SAFARI_GATE_I18N_KEYS.map(async (key) => {
         try {
-          out[key] = (await translateCached(src, use)) || src;
+          return [key, (await translateCached(enPack[key], use)) || enPack[key]];
         } catch (_) {
-          out[key] = src;
+          return [key, enPack[key]];
         }
-      }));
-      if ((code || lang) === use) {
+      })).then((pairs) => {
+        if ((code || lang) !== use) return;
+        const out = {};
+        pairs.forEach(([k, v]) => { out[k] = v; });
         if (!i18n[use]) i18n[use] = Object.assign({}, i18n.en || {});
         Object.assign(i18n[use], out);
         setSafariGateText(out);
-      }
+      });
     }
 
     function applyI18n() {
+      const gateOnly = document.documentElement.classList.contains('need-safari');
       const cl = contentLang();
       const meta = worldLangMeta(lang);
       const isZhFamily = cl === 'zh';
       const isRtl = meta.dir === 'rtl';
+
+      // 非 Safari 引导页：只做轻量语言切换，避开重渲染卡顿
+      if (gateOnly) {
+        document.documentElement.lang = localeTag();
+        document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+        updateLangButton();
+        applySafariGateI18n(lang);
+        return;
+      }
+
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
-        // Safari 门由 applySafariGateI18n 专门处理，避免先被英文底包刷掉
         if (SAFARI_GATE_I18N_KEYS.includes(key)) return;
         const value = t(key);
         if (value == null || value === '') return;
@@ -4077,7 +4085,6 @@
       document.documentElement.lang = localeTag();
       document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
       document.body?.classList.toggle('is-rtl', isRtl);
-      // 中文显示 zh 块；其它语言一律用 en 块作源，再运行时译成目标语
       document.querySelectorAll('.lang-zh').forEach((el) => {
         el.classList.toggle('hidden', !isZhFamily);
       });
@@ -4099,17 +4106,15 @@
       if (document.getElementById('panel-pulse')?.classList.contains('active')) renderPulsePage();
       refreshUpdatedDate();
       fillLangPicker();
-      // Safari 引导门文案立即跟 IP 语言
       applySafariGateI18n(lang);
-      // 长文翻译与语言包补齐放到空闲时段，避免首屏卡顿
       const deferHeavy = () => {
         localizeAllReadingContent(lang);
         ensureLangPackFilled(lang);
       };
       if ('requestIdleCallback' in window) {
-        requestIdleCallback(deferHeavy, { timeout: 900 });
+        requestIdleCallback(deferHeavy, { timeout: 1200 });
       } else {
-        setTimeout(deferHeavy, 40);
+        setTimeout(deferHeavy, 120);
       }
     }
 
@@ -4767,10 +4772,15 @@
     async function detectLangByIP() {
       const tzGuess = langFromTimezone();
       const navGuess = langFromNavigator();
-      // 并行探测，收集多个结果再投票；避免「先返回的错误 en」锁死
+      // 有缓存且与时区不冲突：直接用，秒开
+      const cached = readLangIpCache();
+      if (cached && !(cached === 'en' && tzGuess && STRONG_TZ_LANGS.includes(tzGuess))) {
+        return pickBestLang(cached, tzGuess, navGuess);
+      }
+
       const tryOnce = async (url, pick, asText) => {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 1600);
+        const timer = setTimeout(() => ctrl.abort(), 700);
         try {
           const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', mode: 'cors' });
           if (!res.ok) return null;
@@ -4783,35 +4793,42 @@
         }
       };
 
+      // 只打 3 个最快源；任一非空即采用（再经 pickBestLang 校正）
       const probes = [
         tryOnce('https://api.country.is/', (d) => langFromCountryCode(d && d.country), false),
         tryOnce('https://ipwho.is/', (d) => langFromCountryCode(d && (d.country_code || d.countryCode)), false),
-        tryOnce('https://get.geojs.io/v1/ip/country.json', (d) => langFromCountryCode(d && (d.country || d.country_code)), false),
-        tryOnce('https://ipapi.co/country_code/', (text) => langFromCountryCode(String(text || '').trim()), true),
         tryOnce('https://www.cloudflare.com/cdn-cgi/trace', (text) => {
           const m = String(text || '').match(/(?:^|\n)loc=([A-Z]{2})(?:\n|$)/i);
           return m ? langFromCountryCode(m[1]) : null;
         }, true),
       ];
 
-      const votes = [];
-      await Promise.race([
-        Promise.all(probes.map(async (p) => {
-          try {
-            const code = await p;
-            if (code) votes.push(code);
-          } catch (_) {}
-        })),
-        new Promise((r) => setTimeout(r, 1700)),
-      ]);
-
-      // 投票：非 en 优先；并列时看时区
       let ipBest = null;
-      if (votes.length) {
-        const score = {};
-        votes.forEach((c) => { score[c] = (score[c] || 0) + (c === 'en' ? 1 : 2); });
-        ipBest = Object.keys(score).sort((a, b) => score[b] - score[a] || (a === tzGuess ? -1 : 1))[0];
-      }
+      await new Promise((resolve) => {
+        let left = probes.length;
+        let done = false;
+        const finish = (code) => {
+          if (done) return;
+          if (code) {
+            ipBest = code;
+            // 非 en 立刻采用；en 继续等一会儿看有没有更好结果
+            if (code !== 'en') {
+              done = true;
+              resolve();
+            }
+          }
+          left -= 1;
+          if (left <= 0) {
+            done = true;
+            resolve();
+          }
+        };
+        setTimeout(() => { if (!done) { done = true; resolve(); } }, 800);
+        probes.forEach((p) => {
+          Promise.resolve(p).then((code) => finish(code)).catch(() => finish(null));
+        });
+      });
+
       return pickBestLang(ipBest, tzGuess, navGuess);
     }
 
@@ -6701,32 +6718,40 @@
       }
 
       document.documentElement.classList.add('need-safari');
-      // 进门先按时区/预标语言刷文案，避免一直停在英文
+      // 进门先按时区/预标语言刷文案（同步，不堵网）
       try {
         const pre = document.documentElement.getAttribute('data-pre-lang') || langFromTimezone() || lang;
         if (pre) applySafariGateI18n(pre);
       } catch (_) {}
+
+      // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
       const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=6'
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=7'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
         div.className = 'safari-gate-slide' + (i === 0 ? ' active' : '');
-        div.style.backgroundImage = 'url("' + src + '")';
+        div.dataset.src = src;
+        if (i === 0) div.style.backgroundImage = 'url("' + src + '")';
         bg.appendChild(div);
-        const pre = new Image();
-        pre.src = src;
       });
       let idx = 0;
+      const ensureSlideBg = (el) => {
+        if (!el || el.style.backgroundImage) return;
+        const src = el.dataset.src;
+        if (src) el.style.backgroundImage = 'url("' + src + '")';
+      };
       setInterval(() => {
         const slides = bg.querySelectorAll('.safari-gate-slide');
         if (!slides.length) return;
         slides[idx]?.classList.remove('active');
         idx = (idx + 1) % slides.length;
+        ensureSlideBg(slides[idx]);
+        // 预热下一张
+        ensureSlideBg(slides[(idx + 1) % slides.length]);
         slides[idx]?.classList.add('active');
       }, 3000);
 
-      // 阻止背景滚动 / 关闭
       gate.addEventListener('click', (e) => e.stopPropagation());
       gate.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
@@ -6735,11 +6760,7 @@
         e.stopPropagation();
         tryOpenInSafari();
       });
-
-      // 进入页面即尝试唤起 Safari（失败则留在本弹窗）
-      setTimeout(() => {
-        if (!isAppleSafariBrowser()) tryOpenInSafari();
-      }, 400);
+      // 不再自动跳转 Safari：避免进页卡顿；由用户点击按钮触发
     })();
 
     /* ===== 进站广告门：12 张 / 2 秒切换 → 半透明按钮 → loading 10 秒 ===== */
@@ -6764,9 +6785,9 @@
         return;
       }
 
-      // 已移除第 1 张（splash-01），从第 2 张起轮播
+      // 已移除第 1 张（splash-01），从第 2 张起轮播；首张优先，其余懒加载
       const SPLASH_IMGS = Array.from({ length: 11 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 2).padStart(2, '0') + '.jpg?v=6'
+        'assets/splash/splash-' + String(i + 2).padStart(2, '0') + '.jpg?v=7'
       );
       const SWITCH_MS = 2000;
       const LOAD_MS = 10000;
@@ -6775,13 +6796,25 @@
         const div = document.createElement('div');
         div.className = 'splash-slide' + (i === 0 ? ' active' : '');
         const img = document.createElement('img');
-        img.src = src;
         img.alt = '';
         img.decoding = 'async';
         img.draggable = false;
+        if (i === 0) {
+          img.src = src;
+        } else {
+          img.dataset.src = src;
+          img.loading = 'lazy';
+        }
         div.appendChild(img);
         slidesEl.appendChild(div);
       });
+      const warmSplash = (i) => {
+        const img = slidesEl.querySelectorAll('img')[i];
+        if (img && img.dataset.src && !img.src) {
+          img.src = img.dataset.src;
+          delete img.dataset.src;
+        }
+      };
 
       let idx = 0;
       const slides = () => slidesEl.querySelectorAll('.splash-slide');
@@ -6790,6 +6823,8 @@
         if (!list.length) return;
         list[idx]?.classList.remove('active');
         idx = (idx + 1) % list.length;
+        warmSplash(idx);
+        warmSplash((idx + 1) % list.length);
         list[idx]?.classList.add('active');
       }, SWITCH_MS);
 
@@ -6824,12 +6859,21 @@
     })();
 
     initLanguage().finally(() => {
-      refreshEthPrice();
-      startHeroAds();
-      startMoneyAutoRefresh();
       syncSafariViewportHeight();
-      const deepPanel = getDeepPanel();
-      if (deepPanel) showPanel(deepPanel);
+      // 非 Safari 引导页：不跑英雄轮播 / 行情 / 资金刷新，减轻卡顿
+      if (document.documentElement.classList.contains('need-safari')) return;
+      const bootHeavy = () => {
+        refreshEthPrice();
+        startHeroAds();
+        startMoneyAutoRefresh();
+        const deepPanel = getDeepPanel();
+        if (deepPanel) showPanel(deepPanel);
+      };
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(bootHeavy, { timeout: 800 });
+      } else {
+        setTimeout(bootHeavy, 50);
+      }
     });
   </script>
 </body>
