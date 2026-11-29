@@ -1637,7 +1637,7 @@
     }
     .safari-gate-btn:active { transform: scale(0.98); }
   </style>
-  <script src="langs.js?v=36"></script>
+  <script src="langs.js?v=37"></script>
 </head>
 <body class="selection:bg-purple-600 selection:text-white">
 <div class="device-stage">
@@ -3522,12 +3522,24 @@
       }
     };
 
-    // Merge 36-language pack from langs.js (fallback keeps inline zh/en)
+    // 先冻结 index.html 内联中英（最新文案），再与 langs.js 合并，避免被旧包覆盖
+    const INLINE_EN = Object.assign({}, i18n.en || {});
+    const INLINE_ZH = Object.assign({}, i18n.zh || {});
+    window.__VSTAR_INLINE_EN = INLINE_EN;
+    window.__VSTAR_INLINE_ZH = INLINE_ZH;
+
     if (window.VSTAR_I18N) {
       Object.keys(window.VSTAR_I18N).forEach((code) => {
-        i18n[code] = Object.assign({}, i18n.en || {}, window.VSTAR_I18N[code]);
+        // 底包英文 → langs.js 语种 → 内联覆盖（en/zh 以页面为准）
+        i18n[code] = Object.assign({}, INLINE_EN, window.VSTAR_I18N[code] || {});
       });
     }
+    i18n.en = Object.assign({}, i18n.en || {}, INLINE_EN);
+    i18n.zh = Object.assign({}, i18n.zh || {}, INLINE_ZH);
+    if (i18n['zh-TW']) {
+      i18n['zh-TW'] = Object.assign({}, INLINE_EN, i18n['zh-TW'], INLINE_ZH);
+    }
+
     if (i18n.zh) {
       i18n.zh.lang_picker_title = i18n.zh.lang_picker_title || '选择语言';
       i18n.zh.lang_auto = i18n.zh.lang_auto || '按地区自动';
@@ -3539,12 +3551,17 @@
       i18n.zh.toast_bad_form = i18n.zh.toast_bad_form || '请完整填写表单（名称、赛道、有效链接与计划）';
       i18n.zh.toast_filter_empty = i18n.zh.toast_filter_empty || '该分类暂无项目';
     }
-    // 确保新增 UI 键在全部语言包都有英文回退，避免 undefined
+    // 确保新增 UI 键齐全：中文语种优先用中文，其它语种先英后中
     if (i18n.en) {
       const ensureKeys = ['site_title', 'learn_guide_t', 'lang_auto_hint', 'toast_bad_tier', 'toast_bad_goal', 'toast_bad_form', 'toast_filter_empty', 'form_hint', 'pay_tx_ph', 'pay_contact_ph', 'ph_ip_name', 'ph_ip_goal', 'ph_ip_demo', 'ph_ip_plan', 'fund_eyebrow', 'fund_title', 'fund_desc', 'fund_tron_t', 'fund_tron_hint', 'fund_eth_t', 'fund_eth_hint', 'fund_warn', 'fund_cta_tron', 'fund_cta_eth', 'fund_cta_hero', 'fund_live', 'fund_raised_label', 'fund_goal_label', 'fund_donors_label', 'fund_avg_label', 'fund_updated_label', 'fund_howto', 'fund_thanks_t', 'fund_thanks_d', 'fund_remain', 'tab_pulse', 'pulse_eyebrow', 'pulse_title', 'pulse_sub', 'pulse_live', 'pulse_snap_support', 'pulse_snap_miles', 'pulse_snap_fund', 'pulse_hot_t', 'pulse_hot_cta', 'pulse_feed_t', 'pulse_digest_t', 'pulse_cat_t', 'pulse_spot_t', 'pulse_read_hint', 'pulse_cta_explore', 'pulse_cta_act', 'pulse_rank', 'pulse_pct', 'pulse_ago', 'pulse_type_support', 'pulse_type_mile', 'pulse_type_fund', 'pulse_type_review', 'pulse_type_settle', 'pulse_detail_close', 'pulse_detail_go', 'pulse_cat_idol', 'pulse_cat_streamer', 'pulse_cat_companion', 'learn_reads_title', 'learn_reads_sub', 'learn_card1_t', 'learn_card1_d', 'learn_card2_t', 'learn_card2_d', 'learn_card3_t', 'learn_card3_d', 'learn_card4_t', 'learn_card4_d', 'act_reads_title', 'act_reads_sub', 'act_card1_t', 'act_card1_d', 'act_card2_t', 'act_card2_d', 'act_card3_t', 'act_card3_d', 'act_card4_t', 'act_card4_d', 'read_more_hint', 'theme_read_close', 'theme_read_explore', 'theme_read_join', 'safari_gate_title', 'safari_gate_body', 'safari_gate_note', 'safari_gate_btn'];
       Object.keys(i18n).forEach((code) => {
         ensureKeys.forEach((k) => {
-          if (!i18n[code][k]) i18n[code][k] = i18n.en[k] || i18n.zh?.[k] || k;
+          if (i18n[code][k]) return;
+          if (code === 'zh' || code === 'zh-TW') {
+            i18n[code][k] = INLINE_ZH[k] || i18n.zh?.[k] || INLINE_EN[k] || i18n.en[k] || k;
+          } else {
+            i18n[code][k] = INLINE_EN[k] || i18n.en[k] || k;
+          }
         });
       });
     }
@@ -4648,26 +4665,47 @@
       fillLangPicker();
     }
 
-    function setLanguage(code, manual) {
+    function rebuildLangPack(code) {
+      const enBase = window.__VSTAR_INLINE_EN || i18n.en || {};
+      const zhBase = window.__VSTAR_INLINE_ZH || i18n.zh || {};
+      const fromFile = (window.VSTAR_I18N && window.VSTAR_I18N[code]) || {};
+      if (code === 'zh') {
+        i18n.zh = Object.assign({}, enBase, fromFile, zhBase);
+        return i18n.zh;
+      }
+      if (code === 'zh-TW') {
+        i18n['zh-TW'] = Object.assign({}, enBase, fromFile, zhBase);
+        return i18n['zh-TW'];
+      }
+      if (code === 'en') {
+        i18n.en = Object.assign({}, enBase, fromFile);
+        return i18n.en;
+      }
+      i18n[code] = Object.assign({}, enBase, fromFile);
+      return i18n[code];
+    }
+
+    async function setLanguage(code, manual) {
       const known = getWorldLangs().some((L) => L.code === code);
       if (!known) code = 'en';
-      // 无完整包时用英文 UI 作底，再由 ensureLangPackFilled / 运行时翻译补齐
-      if (!i18n[code]) {
-        if (window.VSTAR_I18N && window.VSTAR_I18N[code]) {
-          i18n[code] = Object.assign({}, i18n.en || {}, window.VSTAR_I18N[code]);
-        } else {
-          i18n[code] = Object.assign({}, i18n.en || {});
-        }
-      }
+      rebuildLangPack(code);
       lang = code;
       // 手动切换只作用于当前页；下次打开链接一律重新按 IP/地区
       try {
         localStorage.removeItem('vstar_lang_mode');
         localStorage.removeItem('vstar_lang_manual');
         sessionStorage.removeItem('vstar_lang_manual');
+        // 手动切换时清掉该语种旧的劣质机器翻译缓存，重新补齐
+        if (manual) localStorage.removeItem('vstar_i18n_fill_v2_' + code);
       } catch (_) {}
       applyI18n();
       closeModal('langModal');
+      // 非中英：立刻补齐页面上可见的 data-i18n，减少「切了还是英文/错译」
+      if (manual && needsRuntimeTranslate()) {
+        try { showToast(t('lang_picker_title') + '…', false); } catch (_) {}
+        await ensureLangPackFilled(code, { priority: true, force: true });
+        if (lang === code) applyI18n();
+      }
     }
 
     function setLanguageAuto() {
@@ -4882,33 +4920,61 @@
     const langFillCache = {};
     let langFillBusy = null;
 
-    async function ensureLangPackFilled(code) {
+    function looksUntranslated(text, code) {
+      const s = String(text || '');
+      if (!s) return true;
+      // 目标语不是中文时，若仍几乎全是英文字符，视为未翻译
+      if (code !== 'en' && /^[\x00-\x7F\s\d$€£¥%.,:;!?/#+&@'"()[\]_-]+$/.test(s) && s.length > 2) {
+        // 专有名词短词允许
+        if (s.length <= 4) return false;
+        return true;
+      }
+      return false;
+    }
+
+    async function ensureLangPackFilled(code, opts) {
       if (!code || code === 'en' || code === 'zh' || code === 'zh-TW') return;
-      if (langFillBusy === code) return;
-      const cacheKey = 'vstar_i18n_fill_' + code;
-      try {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) {
-          const obj = JSON.parse(cached);
-          i18n[code] = Object.assign({}, i18n[code], obj);
-        }
-      } catch (_) {}
+      const priority = !!(opts && opts.priority);
+      const force = !!(opts && opts.force);
+      if (langFillBusy === code && !force) return;
+      const cacheKey = 'vstar_i18n_fill_v2_' + code;
+      if (!force) {
+        try {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached) {
+            const obj = JSON.parse(cached);
+            i18n[code] = Object.assign({}, i18n[code], obj);
+          }
+        } catch (_) {}
+      }
       langFillBusy = code;
-      const base = i18n.en || {};
+      const base = window.__VSTAR_INLINE_EN || i18n.en || {};
       const pack = i18n[code] || {};
-      const keys = Object.keys(base).filter((k) => {
+      // 优先补齐页面正在用的 data-i18n
+      const visibleKeys = [];
+      document.querySelectorAll('[data-i18n], [data-i18n-placeholder]').forEach((el) => {
+        const k = el.getAttribute('data-i18n') || el.getAttribute('data-i18n-placeholder');
+        if (k) visibleKeys.push(k);
+      });
+      const needKeys = Object.keys(base).filter((k) => {
         const v = pack[k];
-        return !v || v === base[k];
+        return !v || v === base[k] || looksUntranslated(v, code);
+      });
+      // priority：可见键优先，一次多译
+      const ordered = [
+        ...visibleKeys.filter((k) => needKeys.includes(k)),
+        ...needKeys.filter((k) => !visibleKeys.includes(k)),
+      ];
+      const batchSize = priority ? 80 : 40;
+      const batch = ordered.slice(0, batchSize).filter((key) => {
+        const src = base[key];
+        return src && String(src).length <= 480;
       });
       const filled = {};
-      const batch = keys.slice(0, 48).filter((key) => {
-        const src = base[key];
-        return src && src.length <= 420;
-      });
       await Promise.all(batch.map(async (key) => {
         try {
           const out = await translateCached(base[key], code);
-          if (out && out !== base[key]) filled[key] = out;
+          if (out && out !== base[key] && !looksUntranslated(out, code)) filled[key] = out;
         } catch (_) {}
       }));
       if (Object.keys(filled).length) {
@@ -4932,11 +4998,11 @@
       }
       const remain = Object.keys(base).filter((k) => {
         const v = i18n[code]?.[k];
-        return !v || v === base[k];
+        return !v || v === base[k] || looksUntranslated(v, code);
       }).length;
       langFillBusy = null;
       if (remain > 0 && lang === code) {
-        setTimeout(() => ensureLangPackFilled(code), 400);
+        setTimeout(() => ensureLangPackFilled(code, { priority: false, force: false }), priority ? 200 : 450);
       } else {
         langFillCache[code] = true;
       }
