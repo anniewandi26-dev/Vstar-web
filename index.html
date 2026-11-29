@@ -2674,7 +2674,7 @@
           <img src="assets/cover-aria.jpg" alt="" class="w-10 h-10 rounded-full object-cover" />
           <div>
             <div class="text-sm font-semibold text-white">Mina · Singapore</div>
-            <div class="text-[10px] text-slate-500">ARIA·V · $5,000 档位</div>
+            <div class="text-[10px] text-slate-500">ARIA·V · $5,000 <span data-i18n="label_tier">档位</span></div>
           </div>
         </div>
         <p class="lang-zh text-xs text-slate-400 leading-relaxed">「我最在意的是预算表和里程碑截图能每周更新。转账后提交 Tx 很清楚，客服也能用英文答到点上。」</p>
@@ -2685,7 +2685,7 @@
           <img src="assets/cover-nova.jpg" alt="" class="w-10 h-10 rounded-full object-cover" />
           <div>
             <div class="text-sm font-semibold text-white">Kenji · Tokyo</div>
-            <div class="text-[10px] text-slate-500">NOVA-09 · $50 档位</div>
+            <div class="text-[10px] text-slate-500">NOVA-09 · $50 <span data-i18n="label_tier">档位</span></div>
           </div>
         </div>
         <p class="lang-zh text-xs text-slate-400 leading-relaxed">「先从粉丝档位试水。项目页写清了分成不是保证收益，这点反而让我更放心。」</p>
@@ -2696,7 +2696,7 @@
           <img src="assets/cover-ronin.jpg" alt="" class="w-10 h-10 rounded-full object-cover" />
           <div>
             <div class="text-sm font-semibold text-white">Studio lead · Ronin Bits</div>
-            <div class="text-[10px] text-slate-500">创作者 · Byte Ronin</div>
+            <div class="text-[10px] text-slate-500"><span data-i18n="label_creator">创作者</span> · Byte Ronin</div>
           </div>
         </div>
         <p class="lang-zh text-xs text-slate-400 leading-relaxed">「审核要 Demo、版权声明和 12 个月日历，过程严格，但上架后支持者问的都是可回答的运营问题。」</p>
@@ -2707,7 +2707,7 @@
           <img src="assets/cover-luna.jpg" alt="" class="w-10 h-10 rounded-full object-cover" />
           <div>
             <div class="text-sm font-semibold text-white">Ava · Berlin</div>
-            <div class="text-[10px] text-slate-500">Luna Echo · $50,000 档位</div>
+            <div class="text-[10px] text-slate-500">Luna Echo · $50,000 <span data-i18n="label_tier">档位</span></div>
           </div>
         </div>
         <p class="lang-zh text-xs text-slate-400 leading-relaxed">「核心档位更看重投票权与季度报告。我把协议摘要存档，并只向页面公示地址转账。」</p>
@@ -3002,6 +3002,8 @@
         tab_pulse: '动态',
         tab_learn: '了解',
         tab_act: '参与',
+        label_tier: '档位',
+        label_creator: '创作者',
         pulse_eyebrow: 'LIVE · 平台动态',
         pulse_title: '热度与进度',
         pulse_sub: '热榜、到账、里程碑与周报——点卡片即可阅读全文',
@@ -3281,6 +3283,8 @@
         tab_pulse: 'Pulse',
         tab_learn: 'Learn',
         tab_act: 'Join',
+        label_tier: 'tier',
+        label_creator: 'Creator',
         pulse_eyebrow: 'LIVE · Platform pulse',
         pulse_title: 'Heat & progress',
         pulse_sub: 'Ranks, transfers, milestones & digests — tap any card to read',
@@ -3568,7 +3572,7 @@
     }
     // 确保新增 UI 键齐全：中文语种优先用中文，其它语种先英后中
     if (i18n.en) {
-      const ensureKeys = ['site_title', 'learn_guide_t', 'lang_auto_hint', 'toast_bad_tier', 'toast_bad_goal', 'toast_bad_form', 'toast_filter_empty', 'form_hint', 'pay_tx_ph', 'pay_contact_ph', 'ph_ip_name', 'ph_ip_goal', 'ph_ip_demo', 'ph_ip_plan', 'fund_eyebrow', 'fund_title', 'fund_desc', 'fund_tron_t', 'fund_tron_hint', 'fund_eth_t', 'fund_eth_hint', 'fund_warn', 'fund_cta_tron', 'fund_cta_eth', 'fund_cta_hero', 'fund_live', 'fund_raised_label', 'fund_goal_label', 'fund_donors_label', 'fund_avg_label', 'fund_updated_label', 'fund_howto', 'fund_thanks_t', 'fund_thanks_d', 'fund_remain', 'tab_pulse', 'pulse_eyebrow', 'pulse_title', 'pulse_sub', 'pulse_live', 'pulse_snap_support', 'pulse_snap_miles', 'pulse_snap_fund', 'pulse_hot_t', 'pulse_hot_cta', 'pulse_feed_t', 'pulse_digest_t', 'pulse_cat_t', 'pulse_spot_t', 'pulse_read_hint', 'pulse_cta_explore', 'pulse_cta_act', 'pulse_rank', 'pulse_pct', 'pulse_ago', 'pulse_type_support', 'pulse_type_mile', 'pulse_type_fund', 'pulse_type_review', 'pulse_type_settle', 'pulse_detail_close', 'pulse_detail_go', 'pulse_cat_idol', 'pulse_cat_streamer', 'pulse_cat_companion', 'learn_reads_title', 'learn_reads_sub', 'learn_card1_t', 'learn_card1_d', 'learn_card2_t', 'learn_card2_d', 'learn_card3_t', 'learn_card3_d', 'learn_card4_t', 'learn_card4_d', 'act_reads_title', 'act_reads_sub', 'act_card1_t', 'act_card1_d', 'act_card2_t', 'act_card2_d', 'act_card3_t', 'act_card3_d', 'act_card4_t', 'act_card4_d', 'read_more_hint', 'theme_read_close', 'theme_read_explore', 'theme_read_join', 'safari_gate_title', 'safari_gate_body', 'safari_gate_note', 'safari_gate_btn'];
+      const ensureKeys = ['site_title', 'learn_guide_t', 'lang_auto_hint', 'toast_bad_tier', 'toast_bad_goal', 'toast_bad_form', 'toast_filter_empty', 'form_hint', 'pay_tx_ph', 'pay_contact_ph', 'ph_ip_name', 'ph_ip_goal', 'ph_ip_demo', 'ph_ip_plan', 'fund_eyebrow', 'fund_title', 'fund_desc', 'fund_tron_t', 'fund_tron_hint', 'fund_eth_t', 'fund_eth_hint', 'fund_warn', 'fund_cta_tron', 'fund_cta_eth', 'fund_cta_hero', 'fund_live', 'fund_raised_label', 'fund_goal_label', 'fund_donors_label', 'fund_avg_label', 'fund_updated_label', 'fund_howto', 'fund_thanks_t', 'fund_thanks_d', 'fund_remain', 'tab_pulse', 'pulse_eyebrow', 'pulse_title', 'pulse_sub', 'pulse_live', 'pulse_snap_support', 'pulse_snap_miles', 'pulse_snap_fund', 'pulse_hot_t', 'pulse_hot_cta', 'pulse_feed_t', 'pulse_digest_t', 'pulse_cat_t', 'pulse_spot_t', 'pulse_read_hint', 'pulse_cta_explore', 'pulse_cta_act', 'pulse_rank', 'pulse_pct', 'pulse_ago', 'pulse_type_support', 'pulse_type_mile', 'pulse_type_fund', 'pulse_type_review', 'pulse_type_settle', 'pulse_detail_close', 'pulse_detail_go', 'pulse_cat_idol', 'pulse_cat_streamer', 'pulse_cat_companion', 'learn_reads_title', 'learn_reads_sub', 'learn_card1_t', 'learn_card1_d', 'learn_card2_t', 'learn_card2_d', 'learn_card3_t', 'learn_card3_d', 'learn_card4_t', 'learn_card4_d', 'act_reads_title', 'act_reads_sub', 'act_card1_t', 'act_card1_d', 'act_card2_t', 'act_card2_d', 'act_card3_t', 'act_card3_d', 'act_card4_t', 'act_card4_d', 'read_more_hint', 'theme_read_close', 'theme_read_explore', 'theme_read_join', 'safari_gate_title', 'safari_gate_body', 'safari_gate_note', 'safari_gate_btn', 'label_tier', 'label_creator', 'cs_btn', 'cs_online'];
       Object.keys(i18n).forEach((code) => {
         ensureKeys.forEach((k) => {
           if (i18n[code][k]) return;
@@ -3587,7 +3591,7 @@
     };
     window.PAY = PAY;
 
-    let lang = 'zh';
+    let lang = document.documentElement.getAttribute('data-pre-lang') || 'en';
     let currentFilter = 'all';
     let selectedProject = null;
     let pendingUsd = 0;
@@ -3724,8 +3728,17 @@
     ];
 
     function t(key) {
-      const pack = i18n[lang] || i18n.en || i18n.zh || {};
-      return pack[key] ?? i18n.en?.[key] ?? i18n.zh?.[key] ?? key;
+      const pack = i18n[lang] || i18n.en || {};
+      const v = pack[key];
+      if (v != null && String(v).trim() !== '') return v;
+      // 非中文语种绝不回退到中文，避免页面串语
+      const en = i18n.en?.[key];
+      if (en != null && String(en).trim() !== '') return en;
+      if (lang === 'zh' || lang === 'zh-TW') {
+        const zh = i18n.zh?.[key];
+        if (zh != null && String(zh).trim() !== '') return zh;
+      }
+      return key;
     }
 
     function contentLang() {
@@ -4122,6 +4135,8 @@
       });
       document.querySelectorAll('.lang-en').forEach((el) => {
         el.classList.toggle('hidden', isZhFamily);
+        // 切离中文时立刻还原英文源，避免仍显示上一轮机翻/串语
+        if (!isZhFamily) restoreDomSrc(el);
       });
       updateLangButton();
       try {
@@ -4139,14 +4154,10 @@
       refreshUpdatedDate();
       fillLangPicker();
       applySafariGateI18n(lang);
-      const deferHeavy = () => {
+      // 非中英：立刻开始译当前可见内容（不再只塞 idle，否则会长时间串语）
+      if (needsRuntimeTranslate()) {
         localizeAllReadingContent(lang);
-        ensureLangPackFilled(lang);
-      };
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(deferHeavy, { timeout: 1200 });
-      } else {
-        setTimeout(deferHeavy, 120);
+        ensureLangPackFilled(lang, { priority: true });
       }
     }
 
@@ -4184,23 +4195,9 @@
       { img: 'assets/p04-aria.jpg', tag: { zh: '治理 · 协议层', en: 'Governance · protocol layer' }, title: { zh: '趋势十五：从众筹页走向可审计的全球 IP 协议层', en: 'Trend 15: From crowdfunding pages to an auditable global IP protocol layer' }, body: { zh: ['下一阶段不是更多落地页，而是标准化报告、投票与二次授权网络。', '联合制作人投票权重、二期众筹门槛与红线处理需要公开。', 'VirtualStarAI 的产品路径：可支付 → 可审计 → 可授权。'], en: ['Next stage is standardized reporting, voting, and secondary licensing—not more landing pages.', 'Vote weights, Series-2 thresholds, and red-line handling must be public.', 'Product path: payable → auditable → licensable.'] } },
     ];
 
-    async function renderTrends() {
-      const box = document.getElementById('trendsGrid');
-      if (!box) return;
-      const token = (renderTrends._token = (renderTrends._token || 0) + 1);
-      const cl = contentLang();
-      const rows = await Promise.all(TRENDS.map(async (tr, i) => {
-        const title = cl === 'zh' ? tr.title.zh : await txPair(tr.title.en, tr.title.zh);
-        const tag = cl === 'zh' ? tr.tag.zh : await txPair(tr.tag.en, tr.tag.zh);
-        const bodyParas = cl === 'zh'
-          ? (tr.body.zh || [])
-          : await Promise.all((tr.body.en || []).map((p, bi) => txPair(p, (tr.body.zh || [])[bi])));
-        return { i, title, tag, bodyParas };
-      }));
-      if (token !== renderTrends._token) return;
-      box.innerHTML = rows.map(({ i, title, tag, bodyParas }) => {
-        const img = TRENDS[i].img && /^assets\/[a-zA-Z0-9._-]+$/.test(TRENDS[i].img) ? TRENDS[i].img : '';
-        return `
+    function trendCardHtml(i, title, tag, bodyParas) {
+      const img = TRENDS[i].img && /^assets\/[a-zA-Z0-9._-]+$/.test(TRENDS[i].img) ? TRENDS[i].img : '';
+      return `
         <article class="glass-card pulse-card rounded-2xl p-5" style="animation-delay:${Math.min(i, 8) * 0.05}s">
           <div class="flex items-center gap-3 mb-3">
             ${img ? `<img src="${escapeHtml(img)}" alt="" class="w-16 h-16 rounded-xl object-cover float-y shrink-0" style="animation-delay:${(i % 5) * 0.3}s" />` : ''}
@@ -4209,9 +4206,33 @@
               <p class="text-[11px] text-slate-500 mt-1 i18n-break">${escapeHtml(tag)}</p>
             </div>
           </div>
-          ${bodyParas.map((p, pi, arr) => `<p class="${pi < arr.length - 1 ? 'mb-2' : ''} text-slate-400 i18n-break">${escapeHtml(p)}</p>`).join('')}
+          ${(bodyParas || []).map((p, pi, arr) => `<p class="${pi < arr.length - 1 ? 'mb-2' : ''} text-slate-400 i18n-break">${escapeHtml(p)}</p>`).join('')}
         </article>`;
+    }
+
+    async function renderTrends() {
+      const box = document.getElementById('trendsGrid');
+      if (!box) return;
+      const token = (renderTrends._token = (renderTrends._token || 0) + 1);
+      const wantLang = lang;
+      const cl = contentLang();
+      // 立刻同步刷成中/英，杜绝上一门语言残留（串语主因）
+      box.innerHTML = TRENDS.map((tr, i) => {
+        const title = cl === 'zh' ? tr.title.zh : tr.title.en;
+        const tag = cl === 'zh' ? tr.tag.zh : tr.tag.en;
+        const bodyParas = cl === 'zh' ? (tr.body.zh || []) : (tr.body.en || []);
+        return trendCardHtml(i, title, tag, bodyParas);
       }).join('');
+      if (cl === 'zh' || !needsRuntimeTranslate()) return;
+
+      const rows = await Promise.all(TRENDS.map(async (tr, i) => {
+        const title = await txPair(tr.title.en, tr.title.zh);
+        const tag = await txPair(tr.tag.en, tr.tag.zh);
+        const bodyParas = await Promise.all((tr.body.en || []).map((p, bi) => txPair(p, (tr.body.zh || [])[bi])));
+        return { i, title, tag, bodyParas };
+      }));
+      if (token !== renderTrends._token || lang !== wantLang) return;
+      box.innerHTML = rows.map(({ i, title, tag, bodyParas }) => trendCardHtml(i, title, tag, bodyParas)).join('');
     }
 
     // 资金全自动：按日缓慢累加 + 按整点小时小幅上涨（确定性，刷新可复现）
@@ -4683,20 +4704,28 @@
     function rebuildLangPack(code) {
       const enBase = window.__VSTAR_INLINE_EN || i18n.en || {};
       const zhBase = window.__VSTAR_INLINE_ZH || i18n.zh || {};
-      const fromFile = (window.VSTAR_I18N && window.VSTAR_I18N[code]) || {};
+      const rawFile = (window.VSTAR_I18N && window.VSTAR_I18N[code]) || {};
       if (code === 'zh') {
-        i18n.zh = Object.assign({}, enBase, fromFile, zhBase);
+        i18n.zh = Object.assign({}, enBase, rawFile, zhBase);
         return i18n.zh;
       }
       if (code === 'zh-TW') {
-        i18n['zh-TW'] = Object.assign({}, enBase, fromFile, zhBase);
+        i18n['zh-TW'] = Object.assign({}, enBase, rawFile, zhBase);
         return i18n['zh-TW'];
       }
       if (code === 'en') {
-        i18n.en = Object.assign({}, enBase, fromFile);
+        i18n.en = Object.assign({}, enBase, rawFile, enBase);
         return i18n.en;
       }
-      i18n[code] = Object.assign({}, enBase, fromFile);
+      // 非中英：只采纳「真的译过」的外置键；空串/串中文/仍是英文的交给运行时补译
+      const merged = Object.assign({}, enBase);
+      Object.keys(rawFile).forEach((k) => {
+        const v = rawFile[k];
+        if (v == null || String(v).trim() === '') return;
+        if (looksUntranslated(v, code)) return;
+        merged[k] = v;
+      });
+      i18n[code] = merged;
       return i18n[code];
     }
 
@@ -4711,14 +4740,20 @@
         localStorage.removeItem('vstar_lang_manual');
         sessionStorage.removeItem('vstar_lang_manual');
         // 手动切换时清掉该语种旧的劣质机器翻译缓存，重新补齐
-        if (manual) localStorage.removeItem('vstar_i18n_fill_v2_' + code);
+        if (manual) {
+          localStorage.removeItem('vstar_i18n_fill_v2_' + code);
+          localStorage.removeItem('vstar_i18n_fill_v3_' + code);
+        }
       } catch (_) {}
       applyI18n();
       closeModal('langModal');
-      // 非中英：立刻补齐页面上可见的 data-i18n，减少「切了还是英文/错译」
-      if (manual && needsRuntimeTranslate()) {
-        try { showToast(t('lang_picker_title') + '…', false); } catch (_) {}
-        await ensureLangPackFilled(code, { priority: true, force: true });
+      // 非中英：强制补齐 UI 键 + 正文，再刷一遍，消除串语
+      if (needsRuntimeTranslate()) {
+        if (manual) {
+          try { showToast(t('lang_picker_title') + '…', false); } catch (_) {}
+        }
+        await ensureLangPackFilled(code, { priority: true, force: !!manual });
+        await localizeAllReadingContent(code);
         if (lang === code) applyI18n();
       }
     }
@@ -4929,10 +4964,11 @@
           lang = code;
           rebuildLangPack(lang);
           applyI18n();
-          // 非中英：马上译当前页内容，避免内容还停在英文
-          if (changed && needsRuntimeTranslate()) {
-            localizeAllReadingContent(lang);
-            ensureLangPackFilled(lang, { priority: true, force: true });
+          // 非中英：马上译当前页内容，避免内容还停在英文/中文
+          if (needsRuntimeTranslate()) {
+            await ensureLangPackFilled(lang, { priority: true, force: changed });
+            await localizeAllReadingContent(lang);
+            if (lang === code) applyI18n();
           }
         }
       } catch (_) {}
@@ -4944,10 +4980,13 @@
     function looksUntranslated(text, code) {
       const s = String(text || '');
       if (!s) return true;
-      // 目标语不是中文时，若仍几乎全是英文字符，视为未翻译
-      if (code !== 'en' && /^[\x00-\x7F\s\d$€£¥%.,:;!?/#+&@'"()[\]_-]+$/.test(s) && s.length > 2) {
-        // 专有名词短词允许
-        if (s.length <= 4) return false;
+      // 目标不是中文时，若出现明显简体中文虚词 → 串语，当作未译
+      if (code !== 'zh' && code !== 'zh-TW' && /[的了吗吧呢着过们这那还很]/.test(s)) return true;
+      // 非拉丁文字语种：长串纯 ASCII ≈ 仍是英文未译
+      // （ms/id/tr/ro 等拉丁语种不能靠 ASCII 判断，由调用方用 === 英文源判断）
+      const nonLatin = /^(ja|ko|zh|zh-TW|hi|th|ar|fa|ur|he|bn|ru|uk|el)$/;
+      if (nonLatin.test(code) && code !== 'zh' && code !== 'zh-TW'
+          && /^[\x00-\x7F\s\d$€£¥%.,:;!?/#+&@'"()[\]_-]+$/.test(s) && s.length > 4) {
         return true;
       }
       return false;
@@ -4958,13 +4997,18 @@
       const priority = !!(opts && opts.priority);
       const force = !!(opts && opts.force);
       if (langFillBusy === code && !force) return;
-      const cacheKey = 'vstar_i18n_fill_v2_' + code;
+      const cacheKey = 'vstar_i18n_fill_v3_' + code;
+      try { localStorage.removeItem('vstar_i18n_fill_v2_' + code); } catch (_) {}
       if (!force) {
         try {
           const cached = localStorage.getItem(cacheKey);
           if (cached) {
             const obj = JSON.parse(cached);
-            i18n[code] = Object.assign({}, i18n[code], obj);
+            const cleaned = {};
+            Object.keys(obj || {}).forEach((k) => {
+              if (!looksUntranslated(obj[k], code)) cleaned[k] = obj[k];
+            });
+            i18n[code] = Object.assign({}, i18n[code], cleaned);
           }
         } catch (_) {}
       }
@@ -6204,6 +6248,9 @@
       if (scroller) scroller.scrollTop = 0;
       if (name === 'explore') renderProjects();
       if (name === 'pulse') renderPulsePage();
+      if (name === 'learn') renderTrends();
+      // 切页时把当前可见 .lang-en 正文译成当前语，避免一页马一页英
+      if (needsRuntimeTranslate()) localizeAllReadingContent(lang);
     }
 
     let pulseFeedCache = [];
