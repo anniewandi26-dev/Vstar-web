@@ -873,6 +873,38 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
+    .donate-addr-card > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .donate-addr-card > summary::-webkit-details-marker { display: none; }
+    .donate-addr-card > summary .donate-chevron {
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.65rem;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s ease;
+    }
+    .donate-addr-card[open] > summary .donate-chevron {
+      transform: rotate(180deg);
+    }
+    .donate-addr-card .donate-addr-body {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
     @keyframes moneyPulse {
       0% { opacity: 0.55; transform: scale(0.985); }
       40% { opacity: 1; transform: scale(1.02); }
@@ -1620,26 +1652,36 @@
 
         <p class="text-[10px] text-slate-400 mb-2 i18n-break" data-i18n="fund_howto">① 选择网络 → ② 复制下方地址 → ③ 任意金额转账（建议保留 Tx 记录）</p>
         <div class="grid grid-cols-1 gap-2 mb-3">
-          <div class="donate-addr-card rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 to-black/40 p-3">
-            <div class="flex justify-between items-center gap-2 mb-1.5">
-              <div>
+          <details class="donate-addr-card rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 to-black/40 p-3" open>
+            <summary>
+              <div class="min-w-0">
                 <div class="text-xs font-bold text-white" data-i18n="fund_tron_t">USDT · TRC20（TRON）</div>
                 <div class="text-[9px] text-cyan-300/70 mt-0.5" data-i18n="fund_tron_hint">请选择 TRC20 网络，勿转错链</div>
               </div>
-              <button type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-cyan-600 text-white" onclick="copyText(PAY.tron,'address')" data-i18n="btn_copy">复制</button>
+              <span class="donate-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="donate-addr-body">
+              <div class="flex justify-end mb-1.5">
+                <button type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-cyan-600 text-white" onclick="event.stopPropagation(); copyText(PAY.tron,'address')" data-i18n="btn_copy">复制</button>
+              </div>
+              <p class="fund-tron-addr text-[10px] font-mono text-slate-200 break-all leading-relaxed bg-black/35 rounded-lg px-2 py-1.5 border border-white/5"></p>
             </div>
-            <p class="fund-tron-addr text-[10px] font-mono text-slate-200 break-all leading-relaxed bg-black/35 rounded-lg px-2 py-1.5 border border-white/5"></p>
-          </div>
-          <div class="donate-addr-card rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-black/40 p-3">
-            <div class="flex justify-between items-center gap-2 mb-1.5">
-              <div>
+          </details>
+          <details class="donate-addr-card rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-black/40 p-3">
+            <summary>
+              <div class="min-w-0">
                 <div class="text-xs font-bold text-white" data-i18n="fund_eth_t">ETH / USDT · ERC-20（Ethereum）</div>
                 <div class="text-[9px] text-purple-300/70 mt-0.5" data-i18n="fund_eth_hint">以太坊主网；Gas 自理</div>
               </div>
-              <button type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-purple-600 text-white" onclick="copyText(PAY.eth,'address')" data-i18n="btn_copy">复制</button>
+              <span class="donate-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="donate-addr-body">
+              <div class="flex justify-end mb-1.5">
+                <button type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-purple-600 text-white" onclick="event.stopPropagation(); copyText(PAY.eth,'address')" data-i18n="btn_copy">复制</button>
+              </div>
+              <p class="fund-eth-addr text-[10px] font-mono text-slate-200 break-all leading-relaxed bg-black/35 rounded-lg px-2 py-1.5 border border-white/5"></p>
             </div>
-            <p class="fund-eth-addr text-[10px] font-mono text-slate-200 break-all leading-relaxed bg-black/35 rounded-lg px-2 py-1.5 border border-white/5"></p>
-          </div>
+          </details>
         </div>
 
         <p class="text-[10px] text-amber-200/90 px-2.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-3 i18n-break" data-i18n="fund_warn">转错网络可能导致资产无法找回。捐赠自愿，无固定回报，不构成证券发行。</p>
