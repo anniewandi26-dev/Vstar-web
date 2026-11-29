@@ -12,11 +12,25 @@
   <link rel="apple-touch-icon" href="assets/p04-aria.jpg" />
   <title>VirtualStarAI | 全球虚拟人 IP 孵化与收益分成平台</title>
   <script>
-    /* 尽早判定：非 Safari 则锁定，优先引导用 Safari 打开（http/https 均生效） */
+    /* 尽早判定：非 Safari 则锁定；并按时区预标语言，避免首屏卡英文 */
     (function () {
       var ua = navigator.userAgent || '';
       var isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Edg\/|OPR\/|Firefox|Android/i.test(ua);
       if (!isSafari) document.documentElement.classList.add('need-safari');
+      try {
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        var pre = '';
+        if (/Shanghai|Chongqing|Urumqi|Harbin|Singapore|Beijing/i.test(tz)) pre = 'zh';
+        else if (/Hong_Kong|Taipei|Macau/i.test(tz)) pre = 'zh-TW';
+        else if (/Tokyo/i.test(tz)) pre = 'ja';
+        else if (/Seoul/i.test(tz)) pre = 'ko';
+        else if (/Kuala_Lumpur/i.test(tz)) pre = 'ms';
+        else if (/Jakarta/i.test(tz)) pre = 'id';
+        else if (/Bangkok/i.test(tz)) pre = 'th';
+        else if (/Ho_Chi_Minh/i.test(tz)) pre = 'vi';
+        else if (/Manila/i.test(tz)) pre = 'tl';
+        if (pre) document.documentElement.setAttribute('data-pre-lang', pre);
+      } catch (e) {}
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -4658,6 +4672,14 @@
 
     const LANG_IP_CACHE_KEY = 'vstar_lang_ip_cache';
     const LANG_IP_TTL_MS = 6 * 60 * 60 * 1000;
+    // 一次性清掉可能把整站锁死在英文的旧缓存
+    try {
+      const pre = document.documentElement.getAttribute('data-pre-lang');
+      const cachedProbe = JSON.parse(localStorage.getItem(LANG_IP_CACHE_KEY) || 'null');
+      if (pre && cachedProbe && cachedProbe.code === 'en' && pre !== 'en') {
+        localStorage.removeItem(LANG_IP_CACHE_KEY);
+      }
+    } catch (_) {}
 
     function readLangIpCache() {
       try {
@@ -4678,13 +4700,28 @@
       } catch (_) {}
     }
 
+    // 时区强信号（亚非常见语区）：IP 若误报成 en，不应盖掉
+    const STRONG_TZ_LANGS = ['zh', 'zh-TW', 'ja', 'ko', 'ms', 'id', 'th', 'vi', 'tl', 'hi', 'ar', 'fa', 'ur', 'ru', 'tr'];
+
+    function pickBestLang(ipCode, tzCode, navCode) {
+      const ip = ipCode || null;
+      const tz = tzCode || null;
+      const nav = navCode || null;
+      if (tz && STRONG_TZ_LANGS.includes(tz) && (!ip || ip === 'en')) return tz;
+      if (ip) return ip;
+      if (tz) return tz;
+      return nav || 'en';
+    }
+
     async function detectLangByIP() {
-      // 并行竞速：任一成功即返回；总超时约 1.2s，避免串行卡死
+      const tzGuess = langFromTimezone();
+      const navGuess = langFromNavigator();
+      // 并行探测，收集多个结果再投票；避免「先返回的错误 en」锁死
       const tryOnce = async (url, pick, asText) => {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 1100);
+        const timer = setTimeout(() => ctrl.abort(), 1600);
         try {
-          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', mode: 'cors' });
           if (!res.ok) return null;
           if (asText) return pick(await res.text());
           return pick(await res.json());
@@ -4699,34 +4736,32 @@
         tryOnce('https://api.country.is/', (d) => langFromCountryCode(d && d.country), false),
         tryOnce('https://ipwho.is/', (d) => langFromCountryCode(d && (d.country_code || d.countryCode)), false),
         tryOnce('https://get.geojs.io/v1/ip/country.json', (d) => langFromCountryCode(d && (d.country || d.country_code)), false),
+        tryOnce('https://ipapi.co/country_code/', (text) => langFromCountryCode(String(text || '').trim()), true),
         tryOnce('https://www.cloudflare.com/cdn-cgi/trace', (text) => {
           const m = String(text || '').match(/(?:^|\n)loc=([A-Z]{2})(?:\n|$)/i);
           return m ? langFromCountryCode(m[1]) : null;
         }, true),
       ];
 
-      return await new Promise((resolve) => {
-        let settled = false;
-        const done = (code) => {
-          if (settled || !code) return;
-          settled = true;
-          resolve(code);
-        };
-        const fallbackTimer = setTimeout(() => {
-          if (!settled) {
-            settled = true;
-            resolve(langFromTimezone() || langFromNavigator() || 'en');
-          }
-        }, 1200);
-        probes.forEach((p) => {
-          Promise.resolve(p).then((code) => {
-            if (code) {
-              clearTimeout(fallbackTimer);
-              done(code);
-            }
-          }).catch(() => {});
-        });
-      });
+      const votes = [];
+      await Promise.race([
+        Promise.all(probes.map(async (p) => {
+          try {
+            const code = await p;
+            if (code) votes.push(code);
+          } catch (_) {}
+        })),
+        new Promise((r) => setTimeout(r, 1700)),
+      ]);
+
+      // 投票：非 en 优先；并列时看时区
+      let ipBest = null;
+      if (votes.length) {
+        const score = {};
+        votes.forEach((c) => { score[c] = (score[c] || 0) + (c === 'en' ? 1 : 2); });
+        ipBest = Object.keys(score).sort((a, b) => score[b] - score[a] || (a === tzGuess ? -1 : 1))[0];
+      }
+      return pickBestLang(ipBest, tzGuess, navGuess);
     }
 
     async function detectAndApplyLangByIP() {
@@ -4735,6 +4770,8 @@
       if (code && code !== lang) {
         lang = code;
         applyI18n();
+      } else if (code) {
+        applyI18n(); // 同语言也刷新一次，确保 Safari 门文案同步
       }
     }
 
@@ -4746,17 +4783,29 @@
         sessionStorage.removeItem('vstar_lang_manual');
       } catch (_) {}
 
-      // 先秒切：缓存 / 时区 / 浏览器语言，页面立刻跟地区走，不再干等 IP
-      const quick = readLangIpCache() || langFromTimezone() || langFromNavigator() || 'en';
+      // 先秒切：时区优先于可能过期的 en 缓存，避免整站卡在英文
+      const cached = readLangIpCache();
+      const tz = langFromTimezone();
+      const nav = langFromNavigator();
+      if (cached === 'en' && tz && STRONG_TZ_LANGS.includes(tz)) {
+        try { localStorage.removeItem(LANG_IP_CACHE_KEY); } catch (_) {}
+      }
+      const quick = pickBestLang(
+        (cached && !(cached === 'en' && tz && STRONG_TZ_LANGS.includes(tz))) ? cached : null,
+        tz,
+        nav
+      );
       lang = quick;
       applyI18n();
 
-      // 后台用 IP 精修；有变化再切一次（通常 <1.2s）
+      // 后台用 IP 精修；有变化再切一次
       try {
         const code = await detectLangByIP();
         writeLangIpCache(code);
         if (code && code !== lang) {
           lang = code;
+          applyI18n();
+        } else {
           applyI18n();
         }
       } catch (_) {}
