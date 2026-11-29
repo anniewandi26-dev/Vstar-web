@@ -905,6 +905,65 @@
       padding-top: 0.65rem;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
+    .donate-addr-text {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #e2e8f0;
+      word-break: break-all;
+      line-height: 1.55;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin: 0;
+    }
+    .donate-copy-btn {
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.5rem;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      border: 0;
+    }
+    .donate-copy-tron { background: #0891b2; }
+    .donate-copy-eth { background: #7c3aed; }
+    /* 底部地址 CTA 统一样式 */
+    .donate-cta-btn {
+      padding: 0.65rem 0.5rem;
+      border-radius: 0.75rem;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .donate-cta-tron {
+      background: rgba(8, 145, 178, 0.18);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #a5f3fc;
+    }
+    .donate-cta-eth {
+      background: rgba(124, 58, 237, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #e9d5ff;
+    }
+    /* 支付弹层地址区：与捐赠卡统一 */
+    .pay-addr-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .pay-addr-box #payAddress {
+      flex: 1;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #e2e8f0;
+      word-break: break-all;
+      line-height: 1.55;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin: 0;
+    }
     @keyframes moneyPulse {
       0% { opacity: 0.55; transform: scale(0.985); }
       40% { opacity: 1; transform: scale(1.02); }
@@ -1650,9 +1709,9 @@
           </div>
         </div>
 
-        <p class="text-[10px] text-slate-400 mb-2 i18n-break" data-i18n="fund_howto">① 选择网络 → ② 复制下方地址 → ③ 任意金额转账（建议保留 Tx 记录）</p>
-        <div class="grid grid-cols-1 gap-2 mb-3">
-          <details class="donate-addr-card rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 to-black/40 p-3" open>
+        <p class="text-[10px] text-slate-400 mb-2 i18n-break" data-i18n="fund_howto">① 选择网络 → ② 点击展开并复制地址 → ③ 任意金额转账（建议保留 Tx 记录）</p>
+        <div class="grid grid-cols-1 gap-2 mb-3" id="donateAddrList">
+          <details class="donate-addr-card rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 to-black/40 p-3" id="donateTronCard">
             <summary>
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white" data-i18n="fund_tron_t">USDT · TRC20（TRON）</div>
@@ -1662,12 +1721,12 @@
             </summary>
             <div class="donate-addr-body">
               <div class="flex justify-end mb-1.5">
-                <button type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-cyan-600 text-white" onclick="event.stopPropagation(); copyText(PAY.tron,'address')" data-i18n="btn_copy">复制</button>
+                <button type="button" class="donate-copy-btn donate-copy-tron" onclick="event.stopPropagation(); copyText(PAY.tron,'address')" data-i18n="btn_copy">复制</button>
               </div>
-              <p class="fund-tron-addr text-[10px] font-mono text-slate-200 break-all leading-relaxed bg-black/35 rounded-lg px-2 py-1.5 border border-white/5"></p>
+              <p class="fund-tron-addr donate-addr-text"></p>
             </div>
           </details>
-          <details class="donate-addr-card rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-black/40 p-3">
+          <details class="donate-addr-card rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/40 to-black/40 p-3" id="donateEthCard">
             <summary>
               <div class="min-w-0">
                 <div class="text-xs font-bold text-white" data-i18n="fund_eth_t">ETH / USDT · ERC-20（Ethereum）</div>
@@ -1677,9 +1736,9 @@
             </summary>
             <div class="donate-addr-body">
               <div class="flex justify-end mb-1.5">
-                <button type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-purple-600 text-white" onclick="event.stopPropagation(); copyText(PAY.eth,'address')" data-i18n="btn_copy">复制</button>
+                <button type="button" class="donate-copy-btn donate-copy-eth" onclick="event.stopPropagation(); copyText(PAY.eth,'address')" data-i18n="btn_copy">复制</button>
               </div>
-              <p class="fund-eth-addr text-[10px] font-mono text-slate-200 break-all leading-relaxed bg-black/35 rounded-lg px-2 py-1.5 border border-white/5"></p>
+              <p class="fund-eth-addr donate-addr-text"></p>
             </div>
           </details>
         </div>
@@ -1687,8 +1746,8 @@
         <p class="text-[10px] text-amber-200/90 px-2.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 mb-3 i18n-break" data-i18n="fund_warn">转错网络可能导致资产无法找回。捐赠自愿，无固定回报，不构成证券发行。</p>
 
         <div class="flex gap-2 mb-4">
-          <button type="button" onclick="copyText(PAY.tron,'address')" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-950" data-i18n="fund_cta_tron">复制 TRC20 地址</button>
-          <button type="button" onclick="copyText(PAY.eth,'address')" class="flex-1 py-2.5 rounded-xl text-xs font-bold border border-purple-400/50 text-purple-100" data-i18n="fund_cta_eth">复制 ETH 地址</button>
+          <button type="button" onclick="revealDonateAddr('tron')" class="donate-cta-btn donate-cta-tron flex-1" data-i18n="fund_cta_tron">展开并复制 TRC20</button>
+          <button type="button" onclick="revealDonateAddr('eth')" class="donate-cta-btn donate-cta-eth flex-1" data-i18n="fund_cta_eth">展开并复制 ETH</button>
         </div>
 
         <div class="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-3">
@@ -2679,10 +2738,21 @@
         </div>
         <div>
           <p class="text-xs font-medium text-slate-300 mb-1.5" data-i18n="pay_address">收款地址</p>
-          <div class="flex items-start gap-2">
-            <p id="payAddress" class="text-xs text-slate-200 font-mono break-all flex-1 leading-relaxed bg-black/30 rounded-xl px-3 py-2.5 border border-white/10"></p>
-            <button type="button" onclick="copyText(document.getElementById('payAddress').textContent, 'address')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition" data-i18n="btn_copy">复制</button>
-          </div>
+          <details class="donate-addr-card rounded-xl border border-white/15 bg-black/25 p-3" id="payAddrCard">
+            <summary>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white" id="payAddrSummary" data-i18n="pay_address">收款地址</div>
+                <div class="text-[9px] text-slate-400 mt-0.5" data-i18n="fund_howto">点击展开查看并复制</div>
+              </div>
+              <span class="donate-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="donate-addr-body">
+              <div class="pay-addr-box">
+                <p id="payAddress" class="donate-addr-text"></p>
+                <button type="button" class="donate-copy-btn donate-copy-eth shrink-0" onclick="event.stopPropagation(); copyText(document.getElementById('payAddress').textContent, 'address')" data-i18n="btn_copy">复制</button>
+              </div>
+            </div>
+          </details>
         </div>
         <p class="text-xs text-amber-300/90 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20" id="payMethodWarn"></p>
 
@@ -2878,8 +2948,8 @@
         fund_eth_t: 'ETH / USDT · ERC-20（Ethereum）',
         fund_eth_hint: '以太坊主网；Gas 自理',
         fund_warn: '转错网络可能导致资产无法找回。捐赠自愿，无固定回报。',
-        fund_cta_tron: '复制 TRC20 地址',
-        fund_cta_eth: '复制 ETH 地址',
+        fund_cta_tron: '展开并复制 TRC20',
+        fund_cta_eth: '展开并复制 ETH',
         fund_cta_hero: '支助技术人才 · 查看收款地址',
         fund_live: 'LIVE · 每小时更新',
         fund_raised_label: '已筹款',
@@ -3149,8 +3219,8 @@
         fund_eth_t: 'ETH / USDT · ERC-20 (Ethereum)',
         fund_eth_hint: 'Ethereum mainnet; you pay gas',
         fund_warn: 'Wrong network transfers may be unrecoverable. Voluntary giving — no fixed return.',
-        fund_cta_tron: 'Copy TRC20 address',
-        fund_cta_eth: 'Copy ETH address',
+        fund_cta_tron: 'Expand & copy TRC20',
+        fund_cta_eth: 'Expand & copy ETH',
         fund_cta_hero: 'Support builders · see addresses',
         fund_live: 'LIVE · updates hourly',
         fund_raised_label: 'Raised',
@@ -5116,7 +5186,36 @@
         addrEl.textContent = PAY.eth;
         warnEl.textContent = t('pay_warn_eth');
       }
+      const paySummary = document.getElementById('payAddrSummary');
+      if (paySummary) paySummary.textContent = netEl.textContent || t('pay_address');
+      const payCard = document.getElementById('payAddrCard');
+      if (payCard) payCard.open = true; // 选网络后展开统一地址卡
     }
+
+    function revealDonateAddr(kind) {
+      const card = document.getElementById(kind === 'tron' ? 'donateTronCard' : 'donateEthCard');
+      document.querySelectorAll('#donateAddrList .donate-addr-card').forEach((el) => {
+        if (el !== card) el.open = false;
+      });
+      if (card) {
+        card.open = true;
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+      }
+      copyText(kind === 'tron' ? PAY.tron : PAY.eth, 'address');
+    }
+
+    (function bindDonateAddrAccordion() {
+      const list = document.getElementById('donateAddrList');
+      if (!list) return;
+      list.querySelectorAll('.donate-addr-card').forEach((card) => {
+        card.addEventListener('toggle', () => {
+          if (!card.open) return;
+          list.querySelectorAll('.donate-addr-card').forEach((other) => {
+            if (other !== card) other.open = false;
+          });
+        });
+      });
+    })();
 
     async function copyText(text, kind) {
       if (!text) return;
