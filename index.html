@@ -3547,12 +3547,175 @@
     window.__VSTAR_INLINE_EN = INLINE_EN;
     window.__VSTAR_INLINE_ZH = INLINE_ZH;
 
+    // 日语 / 马来语：内置完整 UI 包（不依赖现场机翻，避免切语乱码）
+    const STATIC_JA = {
+      btn_connect: '手動送金ガイド', tab_explore: '探索', tab_pulse: 'パルス', tab_learn: '知る', tab_act: '参加',
+      label_tier: 'ティア', label_creator: 'クリエイター', cs_btn: 'オンラインサポート', cs_online: '● オンライン · 通常数秒で返信',
+      cs_title: 'Stella · VirtualStarAI サポート', cs_send: '送信', cs_ph: '支払い・ティア・進捗・Tx確認など何でも…',
+      site_title: 'VirtualStarAI | グローバルAI仮想人IPクラウドファンディング',
+      hero_tag: 'AI仮想人IPのクラウドファンディングと収益分配',
+      hero_title: '暗号資産で次に動く <br class="hidden sm:block" /><span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400">AI仮想人IPを支援</span>',
+      hero_desc: '仮想配信者・デジタル歌手・AIコンパニオンを孵化するスタジオを支援。目標は通常 $20万–$400万、ティア $15 / $50 / $500 / $5,000 / $50,000。透明な契約で四半期の商業収益を分配します。',
+      hero_cta1: '仮想人プロジェクトを見る', hero_cta2: '自分のAIを申請する', fund_cta_hero: '人材基金を支援 · アドレスを見る',
+      market_title: '孵化中の仮想人IP', market_sub: '目標 $20万–$400万 · 応援したいプロジェクトの共同制作人に',
+      filter_all: 'すべてのプロジェクト', filter_idol: 'AI仮想アイドル', filter_streamer: '24/7 AI配信者', filter_companion: 'AIコンパニオン',
+      pulse_eyebrow: 'LIVE · プラットフォーム動態', pulse_title: '注目と進捗', pulse_sub: 'ランキング・着金・マイルストーン・週報 — カードをタップして読む',
+      pulse_live: '毎時更新', pulse_snap_support: '本日の支援件数', pulse_snap_miles: '今週のマイルストーン', pulse_snap_fund: '人材基金入金',
+      pulse_hot_t: '今週の注目', pulse_hot_cta: '探索へ →', pulse_feed_t: '最新アクティビティ', pulse_digest_t: '今週ダイジェスト',
+      pulse_cat_t: 'カテゴリ熱度', pulse_spot_t: 'スポットライト', pulse_read_hint: 'タップして読む →',
+      pulse_cta_explore: 'プロジェクトを見る', pulse_cta_act: '申請 / 参加', pulse_type_support: '支援', pulse_type_mile: 'マイルストーン',
+      pulse_type_fund: '人材基金', pulse_type_review: '審査', pulse_type_settle: '精算', pulse_detail_close: '閉じる',
+      pulse_detail_go: '関連プロジェクトを開く', pulse_cat_idol: '仮想アイドル', pulse_cat_streamer: 'AI配信者', pulse_cat_companion: 'コンパニオン',
+      pulse_pct: '{n}% 達成', pulse_ago: '{n}分前',
+      learn_reads_title: '支援者・創作者のための速読', learn_reads_sub: '孵化・調達・分配・運営の実践カード',
+      learn_card1_t: '送金前に確認すべきデューデリ', learn_card1_d: '予算構成、マイルストーン、カレンダー、権利証明、精算ルール。',
+      learn_card2_t: '仮想人はどう稼ぐか', learn_card2_d: '配信・広告・コラボ・デジタルグッズ・会員・ライセンスの組み合わせ。',
+      learn_card3_t: '仮想人パイプラインの素材スタック', learn_card3_d: '設定資料、脚本、音声、切り抜き、カバー、配信運営、サポート文案。',
+      learn_card4_t: '危険信号：見かけ倒しのプロジェクト', learn_card4_d: '曖昧な百万目標、権利なし、予算なし、固定利回り約束。',
+      act_reads_title: '参加前にいちばん役立つ準備', act_reads_sub: '支援者でも創作者でも、まずこのカードから',
+      act_card1_t: '支援者プレイブック', act_card1_d: 'プロジェクト選び・ティア・アドレス確認・Tx提出までの流れ。',
+      act_card2_t: '創作者上場パック：準備する6つ', act_card2_d: 'Demo、権利、予算、カレンダー、収益マップ、役割分担。',
+      act_card3_t: 'ティア権利の読み方', act_card3_d: '$15〜$50,000は金額だけでなく、参加の深さと開示の厚みです。',
+      act_card4_t: 'ローンチ月のカレンダー例', act_card4_d: '上場できるプロジェクトには、最初の30日の計画が必要です。',
+      read_more_hint: 'タップして全文 →', theme_read_close: '閉じる', theme_read_explore: 'プロジェクトを開く', theme_read_join: '申請フォームを開く',
+      voices_title: '支援者と創作者の声', voices_sub: '透明な運営がどう感じられるかを示す例',
+      act_checklist_t: '参加前チェックリスト', act_go_explore: '進行中のキャンペーンを見る', act_go_explore_d: '企画を読む → ティア選択 → 手動送金',
+      act_go_learn: '先に仕組みを読む', act_go_learn_d: 'トレンド · 入居スタジオ · 収益分配 · FAQ',
+      fund_eyebrow: 'ビルダー人材基金', fund_title: '技術はあるが資金が足りない人を支える',
+      fund_desc: 'プロダクト / AI / 仮想人技術はあるが初期資金が足りない個人・小チーム向け。寄付は任意で、投資ではなくリターン約束もありません。',
+      fund_live: 'LIVE · 毎時更新', fund_raised_label: '調達額', fund_goal_label: '目標', fund_donors_label: '支援者',
+      fund_avg_label: '平均寄付', fund_updated_label: '最新入金', fund_howto: '① ネットワーク選択 → ② アドレスをコピー → ③ 任意額送金（Txを保管）',
+      fund_cta_tron: '展開して TRC20 をコピー', fund_cta_eth: '展開して ETH をコピー',
+      fund_tron_t: 'USDT · TRC20（TRON）', fund_tron_hint: 'TRC20のみ。チェーンを間違えないでください',
+      fund_eth_t: 'ETH / USDT · ERC-20（Ethereum）', fund_eth_hint: 'Ethereumメインネット。Gasは自己負担',
+      fund_warn: 'ネットワークを間違えると資産を取り戻せない場合があります。任意の寄付で固定リターンはありません。',
+      fund_thanks_t: '手を差し伸べてくれてありがとう', fund_thanks_d: 'どんな金額でも、誰かの計算資源やデモ、交渉の機会になります。大切に使い、できるだけ公開します。心から感謝します。',
+      fund_remain: 'あと $AMOUNT 必要',
+      trust_1: '✓ チェーン上アドレス公開', trust_2: '✓ Txを人手で確認', trust_3: '✓ プロジェクト予算を公開', trust_4: '✓ 暗号資産で精算',
+      trust_card1_t: '公開受取アドレス', trust_card1_d: 'ETH/ERC-20 と TRC20 アドレスをサイト全体で表示。ここに表示されたアドレスにだけ送金してください。',
+      trust_card2_t: '百万規模の目標 · 明確なティア', trust_card2_d: 'ティアは $15 / $50 / $500 / $5,000 / $50,000（USDT相当）。単一プロジェクト目標は通常 $200,000–$4,000,000。',
+      trust_card3_t: '人手確認 + オンラインサポート', trust_card3_d: '送金後に TxID を提出し運営が確認。右下のアシスタントが支払い・ティア・分配のFAQに答えます。',
+      explore_trust_t: '支援者向けデューデリスナップショット', explore_trust_s: '送金前にこの4点を5分で読んでください。',
+      et1_t: '公開アドレス + Tx確認', et1_d: 'ETH/TRC20 は固定表示。TxIDは運営が人手で確認します。',
+      et2_t: '百万目標には予算構造がある', et2_d: '通常 $20万–$400万。計算資源/美術/広報/法務の内訳とマイルストーン更新あり。',
+      et3_t: '収益分配 ≠ 固定利回り', et3_d: '保証リターンはありません。共同制作人は契約に従い商業純利益を分け合います。',
+      et4_t: '入居スタジオは読める', et4_d: '「知る」の入居カードを開くとチーム背景・IP・審査・精算がわかります。',
+      market_tip: 'ヒント：「全文を読む」で予算・マイルストーン・リスクを確認してから支援してください。',
+      how_title: '支援者が旅に加わる方法', how_sub: '透明なIPクラウドファンディング · 手動の暗号送金',
+      step1_t: '審査と上場', step2_t: '早期孵化席を確保', step3_t: '計算・美術・広報の実行',
+      step4_t: '多言語商業運営', step5_t: '透明な四半期分配', step6_t: '長期IP資産化',
+      form_title: 'AI創作者またはスタジオ？', form_sub: 'キャラクターとDemoを提出し、グローバル孵化キャンペーンを開始',
+      form_submit: 'グローバル審査へ提出', form_hint: '推奨目標 $200,000–$4,000,000。審査は通常5–10営業日。',
+      label_name: 'IP名', label_goal: '調達目標（USD相当）', label_category: 'カテゴリ', label_demo: 'Demo / SNSリンク', label_plan: '設定と収益化プラン',
+      tier_title: '孵化ティアを選択', support_btn: '支援する（手動送金）', btn_copy: 'コピー',
+      raised_of: '調達額', of_goal: '目標', backers: '支援者',
+      lang_picker_title: '言語を選択', lang_auto: '地域で自動', lang_search: '言語を検索',
+      lang_auto_hint: 'サイトを開くと地域に合わせて言語が決まります。下の36言語から手動選択もできます。住所は表示しません。',
+      guide_title: '手動送金での支払い', guide_sub: 'MetaMask不要。取引所やウォレットから送金できます。',
+      guide_1: 'プロジェクトカードで孵化ティアを選ぶ', guide_2: 'TRC20 USDT / ERC-20 USDT / ETH を選ぶ',
+      guide_3: '受取アドレスをコピーして送金', guide_4: 'TxIDを貼り付けて確認を依頼',
+      guide_warn: 'ネットワークを正しく選んでください。チェーンを間違えると取り戻せない場合があります。',
+      guide_cta: 'プロジェクトを見る', pay_title: '手動送金での支払い', pay_submit: '支払い済み — 確認を依頼',
+      toast_copied: 'コピーしました', toast_pay_ok: '記録しました。まもなく着金を確認します。',
+      toast_bad_tier: '有効な支援ティアを選んでください', toast_need_method: '先に支払いネットワークを選んでください',
+      toast_need_tx: 'トランザクションハッシュを入力してください',
+      safari_gate_title: 'VirtualStarAI · Safariで開く', safari_gate_btn: 'Safariで VirtualStarAI を開く',
+      safari_gate_body: 'VirtualStarAIはグローバルなAI仮想人IPのクラウドファンディングと収益分配プラットフォームです。Safariで開くと、閲覧・アドレスコピー・色彩表現がよりスムーズです。',
+      stat_1: '世界累計孵化資金', stat_2: '64カ国の支援者', stat_3: '孵化 / 商業化中の仮想人', stat_4: '精算サイクル', stat_4_val: '四半期',
+      faq_title: 'FAQ', road_title: 'プロダクトとエコシステムのロードマップ', partners_title: '入居クリエイタースタジオ',
+      trends_title: '仮想人領域の将来トレンド', trends_sub: '支援者と創作者向け15本のブリーフ（業界ノートであり投資助言ではありません）',
+      learn_guide_t: '知るページの読み方', footer_tagline: 'AI仮想人IPクラウドファンディングと収益分配 · 暗号資産のみ',
+    };
+    const STATIC_MS = {
+      btn_connect: 'Panduan pindahan', tab_explore: 'Teroka', tab_pulse: 'Pulse', tab_learn: 'Ketahui', tab_act: 'Sertai',
+      label_tier: 'peringkat', label_creator: 'Pencipta', cs_btn: 'Sokongan langsung', cs_online: '● Dalam talian · biasanya balas dalam beberapa saat',
+      cs_title: 'Stella · Sokongan VirtualStarAI', cs_send: 'Hantar', cs_ph: 'Tanya tentang bayaran, peringkat, status, semakan Tx…',
+      site_title: 'VirtualStarAI | Crowdfunding IP Virtual AI Global',
+      hero_tag: 'Crowdfunding IP virtual AI & perkongsian hasil',
+      hero_title: 'Sokong IP virtual AI <br class="hidden sm:block" /><span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400">yang boleh beroperasi seterusnya</span>',
+      hero_desc: 'Sokong studio yang mengeram penstrim maya, penyanyi digital dan teman AI. Sasaran biasanya $200k–$4Juta dengan peringkat $15 / $50 / $500 / $5,000 / $50,000. Kongsi hasil suku tahunan melalui perjanjian IP yang telus.',
+      hero_cta1: 'Teroka manusia maya', hero_cta2: 'Mohon inkubasi AI saya', fund_cta_hero: 'Sokong dana bakat · lihat alamat',
+      market_title: 'IP manusia maya dalam inkubasi', market_sub: 'Sasaran $200k–$4Juta · jadi penerbit bersama projek pilihan anda',
+      filter_all: 'Semua projek', filter_idol: 'Idol maya AI', filter_streamer: 'Penstrim AI 24/7', filter_companion: 'Teman AI',
+      pulse_eyebrow: 'LIVE · Denyut platform', pulse_title: 'Populariti & kemajuan', pulse_sub: 'Kedudukan, pindahan, pencapaian & ringkasan — ketik kad untuk baca',
+      pulse_live: 'Kemaskini setiap jam', pulse_snap_support: 'Sokongan hari ini', pulse_snap_miles: 'Pencapaian / minggu', pulse_snap_fund: 'Masuk dana bakat',
+      pulse_hot_t: 'Hangat minggu ini', pulse_hot_cta: 'Teroka →', pulse_feed_t: 'Aktiviti terkini', pulse_digest_t: 'Ringkasan minggu',
+      pulse_cat_t: 'Haba kategori', pulse_spot_t: 'Sorotan', pulse_read_hint: 'Ketik untuk baca →',
+      pulse_cta_explore: 'Lihat projek', pulse_cta_act: 'Hantar / sertai', pulse_type_support: 'Sokongan', pulse_type_mile: 'Pencapaian',
+      pulse_type_fund: 'Dana bakat', pulse_type_review: 'Semakan', pulse_type_settle: 'Penyelesaian', pulse_detail_close: 'Tutup',
+      pulse_detail_go: 'Buka projek berkaitan', pulse_cat_idol: 'Idol maya', pulse_cat_streamer: 'Penstrim AI', pulse_cat_companion: 'Teman',
+      pulse_pct: '{n}% dibiayai', pulse_ago: '{n}m lalu',
+      learn_reads_title: 'Bacaan pantas untuk penyokong & pencipta', learn_reads_sub: 'Kad praktikal tentang inkubasi, crowdfunding, perkongsian hasil dan operasi',
+      learn_card1_t: 'Due diligence: semak sebelum hantar', learn_card1_d: 'Struktur bajet, tangkapan pencapaian, kalendar, bukti hak dan peraturan penyelesaian.',
+      learn_card2_t: 'Bagaimana manusia maya menjana wang', learn_card2_d: 'Campuran live, iklan, kolaborasi, merch digital, keahlian dan lesen.',
+      learn_card3_t: 'Timbunan bahan untuk saluran manusia maya', learn_card3_d: 'Bible watak, skrip, suara, klip, cover, operasi live dan salinan sokongan.',
+      learn_card4_t: 'Bendera merah: projek nampak hebat tapi elak', learn_card4_d: 'Sasaran jutaan samar, tiada bukti hak, tiada bajet, atau janji pulangan tetap.',
+      act_reads_title: 'Persediaan paling berguna sebelum sertai', act_reads_sub: 'Sama ada penyokong atau pencipta, mula dengan kad ini',
+      act_card1_t: 'Buku panduan penyokong', act_card1_d: 'Dari pilih projek & peringkat hingga semak alamat dan hantar Tx.',
+      act_card2_t: 'Pakej penyenaraian pencipta: 6 perkara', act_card2_d: 'Demo, hak, bajet, kalendar, peta monetisasi dan peranan pasukan.',
+      act_card3_t: 'Cara baca hak peringkat', act_card3_d: '$15 hingga $50,000 bukan sekadar saiz tiket, tetapi kedalaman penyertaan.',
+      act_card4_t: 'Contoh kalendar bulan pelancaran', act_card4_d: 'Projek yang layak disenaraikan perlu peta 30 hari pertama.',
+      read_more_hint: 'Ketik untuk baca →', theme_read_close: 'Tutup', theme_read_explore: 'Buka projek', theme_read_join: 'Buka borang mohon',
+      voices_title: 'Nota dari penyokong & pencipta', voices_sub: 'Suara contoh tentang rasa operasi yang telus',
+      act_checklist_t: 'Senarai semak sebelum sertai', act_go_explore: 'Teroka kempen aktif', act_go_explore_d: 'Baca brief → pilih peringkat → pindahan manual',
+      act_go_learn: 'Baca mekanisme dahulu', act_go_learn_d: 'Trend · studio · perkongsian hasil · FAQ',
+      fund_eyebrow: 'Dana Bakat Pembina', fund_title: 'Sokong pembina mahir yang kekurangan modal',
+      fund_desc: 'Untuk pembina produk / AI / manusia maya yang mampu tetapi kekurangan modal awal. Derma sukarela — bukan pelaburan, tiada janji pulangan.',
+      fund_live: 'LIVE · kemaskini setiap jam', fund_raised_label: 'Terkumpul', fund_goal_label: 'Sasaran', fund_donors_label: 'Penyokong',
+      fund_avg_label: 'Purata derma', fund_updated_label: 'Kredit terakhir', fund_howto: '① Pilih rangkaian → ② Salin alamat → ③ Hantar sebarang jumlah (simpan Tx)',
+      fund_cta_tron: 'Kembangkan & salin TRC20', fund_cta_eth: 'Kembangkan & salin ETH',
+      fund_tron_t: 'USDT · TRC20 (TRON)', fund_tron_hint: 'Guna TRC20 sahaja — rantaian salah mungkin hilang',
+      fund_eth_t: 'ETH / USDT · ERC-20 (Ethereum)', fund_eth_hint: 'Rangkaian utama Ethereum; anda bayar gas',
+      fund_warn: 'Pindahan rangkaian salah mungkin tidak dapat dipulihkan. Derma sukarela — tiada pulangan tetap.',
+      fund_thanks_t: 'Terima kasih kerana membantu', fund_thanks_d: 'Setiap derma boleh membeli seminggu lagi kuasa pengiraan, satu demo, atau peluang berbincang dengan rakan kongsi. Kami akan belanja dengan teliti. Apa jua saiznya — terima kasih.',
+      fund_remain: 'Masih perlu $AMOUNT',
+      trust_1: '✓ Alamat on-chain awam', trust_2: '✓ Pengesahan Tx manual', trust_3: '✓ Bajet projek diterbitkan', trust_4: '✓ Penyelesaian kripto',
+      trust_card1_t: 'Alamat terima awam', trust_card1_d: 'Alamat ETH/ERC-20 dan TRC20 dipaparkan di laman. Hantar hanya ke alamat yang dipaparkan di sini.',
+      trust_card2_t: 'Sasaran skala juta · peringkat jelas', trust_card2_d: 'Peringkat $15 / $50 / $500 / $5,000 / $50,000 (setara USDT). Sasaran projek biasanya $200,000–$4,000,000.',
+      trust_card3_t: 'Semakan manusia + pembantu langsung', trust_card3_d: 'Hantar TxID selepas pindahan untuk pengesahan. Pembantu di sudut kanan bawah menjawab soalan bayaran, peringkat dan bahagian.',
+      explore_trust_t: 'Snapshot due diligence untuk penyokong', explore_trust_s: 'Luangkan lima minit pada empat perkara ini sebelum sebarang pindahan.',
+      et1_t: 'Alamat awam + semakan Tx', et1_d: 'Alamat ETH/TRC20 tetap di laman; operasi mengesahkan TxID secara manual.',
+      et2_t: 'Sasaran juta dengan struktur bajet', et2_d: 'Kempen biasanya $200k–$4Juta dengan pecahan compute/art/GTM/legal dan kemaskini pencapaian.',
+      et3_t: 'Perkongsian hasil ≠ hasil dijamin', et3_d: 'Tiada pulangan dijamin. Penerbit bersama berkongsi keuntungan bersih komersial mengikut perjanjian.',
+      et4_t: 'Studio penduduk boleh dibaca', et4_d: 'Ketik kad penduduk di Ketahui untuk latar pasukan, IP, bar semakan dan nota penyelesaian.',
+      market_tip: 'Tip: buka “Baca brief penuh” untuk bajet, pencapaian dan risiko sebelum menyokong.',
+      how_title: 'Bagaimana penyokong menyertai perjalanan', how_sub: 'Gelung crowdfunding IP yang telus · pindahan kripto manual',
+      step1_t: 'Semakan & penyenaraian', step2_t: 'Tuntut kerusi inkubasi awal', step3_t: 'Compute · art · penghantaran GTM',
+      step4_t: 'Operasi komersial berbilang bahasa', step5_t: 'Perkongsian suku tahunan yang telus', step6_t: 'Pengekalan aset IP jangka panjang',
+      form_title: 'Pencipta AI atau studio?', form_sub: 'Hantar watak & demo untuk lancarkan kempen inkubasi global',
+      form_submit: 'Hantar untuk semakan global', form_hint: 'Sasaran dicadangkan $200,000–$4,000,000. Semakan biasanya 5–10 hari bekerja.',
+      label_name: 'Nama IP', label_goal: 'Sasaran dana (setara USD)', label_category: 'Kategori', label_demo: 'Pautan demo / sosial', label_plan: 'Latar watak & pelan monetisasi',
+      tier_title: 'Pilih peringkat inkubasi', support_btn: 'Sokong (pindahan manual)', btn_copy: 'Salin',
+      raised_of: 'Terkumpul', of_goal: 'Sasaran', backers: 'penyokong',
+      lang_picker_title: 'Pilih bahasa', lang_auto: 'Auto ikut wilayah', lang_search: 'Cari bahasa',
+      lang_auto_hint: 'Bahasa mengikut wilayah bila anda buka laman. Atau pilih mana-mana 36 bahasa di bawah. Alamat tidak pernah dipaparkan.',
+      guide_title: 'Bayaran pindahan manual', guide_sub: 'Tidak perlu MetaMask. Pindah dari mana-mana bursa atau dompet.',
+      guide_1: 'Pilih peringkat inkubasi pada kad projek', guide_2: 'Pilih TRC20 USDT / ERC-20 USDT / ETH',
+      guide_3: 'Salin alamat terima dan hantar dari dompet', guide_4: 'Tampal TxID supaya kami boleh sahkan',
+      guide_warn: 'Gunakan rangkaian yang betul — pindahan rantaian salah mungkin tidak dapat dipulihkan.',
+      guide_cta: 'Lihat projek', pay_title: 'Bayaran pindahan manual', pay_submit: 'Saya telah bayar — hantar untuk semakan',
+      toast_copied: 'Disalin', toast_pay_ok: 'Direkod. Kami akan sahkan pindahan tidak lama lagi.',
+      toast_bad_tier: 'Sila pilih peringkat sokongan yang sah', toast_need_method: 'Sila pilih rangkaian bayaran dahulu',
+      toast_need_tx: 'Sila masukkan cincangan transaksi',
+      safari_gate_title: 'VirtualStarAI · Buka dalam Safari', safari_gate_btn: 'Buka VirtualStarAI dalam Safari',
+      safari_gate_body: 'VirtualStarAI ialah platform crowdfunding & perkongsian hasil IP virtual AI global. Buka dalam Safari untuk semakan projek, salin alamat dan pengalaman visual penuh yang lebih lancar.',
+      stat_1: 'Modal inkubasi global', stat_2: 'Penyokong dari 64 negara', stat_3: 'IP dalam inkubasi / komersial', stat_4: 'Kitaran penyelesaian', stat_4_val: 'Suku tahunan',
+      faq_title: 'FAQ', road_title: 'Peta jalan produk & ekosistem', partners_title: 'Studio pencipta penduduk',
+      trends_title: 'Trend masa depan ruang manusia maya', trends_sub: '15 taklimat untuk penyokong dan pencipta (nota industri, bukan nasihat pelaburan)',
+      learn_guide_t: 'Panduan bacaan halaman Ketahui', footer_tagline: 'Crowdfunding IP Manusia Maya AI & Perkongsian Hasil · Kripto Sahaja',
+    };
+    window.__VSTAR_STATIC_JA = STATIC_JA;
+    window.__VSTAR_STATIC_MS = STATIC_MS;
+
     if (window.VSTAR_I18N) {
       Object.keys(window.VSTAR_I18N).forEach((code) => {
         // 底包英文 → langs.js 语种 → 内联覆盖（en/zh 以页面为准）
         i18n[code] = Object.assign({}, INLINE_EN, window.VSTAR_I18N[code] || {});
       });
     }
+    // 强制覆盖日/马 UI，保证切语干净
+    i18n.ja = Object.assign({}, INLINE_EN, i18n.ja || {}, STATIC_JA);
+    i18n.ms = Object.assign({}, INLINE_EN, i18n.ms || {}, STATIC_MS);
     i18n.en = Object.assign({}, i18n.en || {}, INLINE_EN);
     i18n.zh = Object.assign({}, i18n.zh || {}, INLINE_ZH);
     if (i18n['zh-TW']) {
@@ -4001,39 +4164,17 @@
     }
 
     async function localizeAllReadingContent(toLang) {
-      const token = ++localizeToken;
+      // 停用整页 DOM 机翻：一律还原英文源正文（UI 文案走 i18n 包）
+      localizeToken += 1;
       const roots = [...document.querySelectorAll('.lang-en')];
-      // 英文 / 中文：还原英文源即可（中文走 .lang-zh）——不等待翻译，立刻返回
-      if (!toLang || toLang === 'en' || toLang === 'zh' || toLang === 'zh-TW') {
-        roots.forEach((el) => restoreDomSrc(el));
-        return;
-      }
-      const visible = roots.filter((el) => {
-        const panel = el.closest('.app-panel');
-        return panel && panel.classList.contains('active');
-      });
-      const hidden = roots.filter((el) => !visible.includes(el));
-      for (const el of visible) {
-        if (token !== localizeToken) return;
-        await localizeTree(el, toLang, token);
-      }
-      const finishHidden = async () => {
-        for (const el of hidden) {
-          if (token !== localizeToken) return;
-          await localizeTree(el, toLang, token);
-        }
-      };
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => { finishHidden(); }, { timeout: 1800 });
-      } else {
-        setTimeout(finishHidden, 120);
-      }
+      roots.forEach((el) => restoreDomSrc(el));
+      void toLang;
     }
 
     async function txPair(enText, zhText) {
+      // 动态长文只走中/英源，不再现场机翻（日/马切语乱码的主因）
       if (contentLang() === 'zh') return zhText || enText;
-      if (!needsRuntimeTranslate()) return enText;
-      return translateCached(enText, lang);
+      return enText;
     }
 
     function sanitizeBasicHtml(html) {
@@ -4135,7 +4276,7 @@
       });
       document.querySelectorAll('.lang-en').forEach((el) => {
         el.classList.toggle('hidden', isZhFamily);
-        // 切离中文时立刻还原英文源，避免仍显示上一轮机翻/串语
+        // 非中文：固定显示英文源正文，不再现场机翻 DOM（避免半译串语）
         if (!isZhFamily) restoreDomSrc(el);
       });
       updateLangButton();
@@ -4154,9 +4295,8 @@
       refreshUpdatedDate();
       fillLangPicker();
       applySafariGateI18n(lang);
-      // 非中英：立刻开始译当前可见内容（不再只塞 idle，否则会长时间串语）
+      // UI 键补齐静默进行；正文不再跑 localizeAllReadingContent
       if (needsRuntimeTranslate()) {
-        localizeAllReadingContent(lang);
         ensureLangPackFilled(lang, { priority: true });
       }
     }
@@ -4216,23 +4356,14 @@
       const token = (renderTrends._token = (renderTrends._token || 0) + 1);
       const wantLang = lang;
       const cl = contentLang();
-      // 立刻同步刷成中/英，杜绝上一门语言残留（串语主因）
+      // 只渲染中/英双语源：非中文一律英文，避免日/马等现场机翻半页乱码
+      void token; void wantLang;
       box.innerHTML = TRENDS.map((tr, i) => {
         const title = cl === 'zh' ? tr.title.zh : tr.title.en;
         const tag = cl === 'zh' ? tr.tag.zh : tr.tag.en;
         const bodyParas = cl === 'zh' ? (tr.body.zh || []) : (tr.body.en || []);
         return trendCardHtml(i, title, tag, bodyParas);
       }).join('');
-      if (cl === 'zh' || !needsRuntimeTranslate()) return;
-
-      const rows = await Promise.all(TRENDS.map(async (tr, i) => {
-        const title = await txPair(tr.title.en, tr.title.zh);
-        const tag = await txPair(tr.tag.en, tr.tag.zh);
-        const bodyParas = await Promise.all((tr.body.en || []).map((p, bi) => txPair(p, (tr.body.zh || [])[bi])));
-        return { i, title, tag, bodyParas };
-      }));
-      if (token !== renderTrends._token || lang !== wantLang) return;
-      box.innerHTML = rows.map(({ i, title, tag, bodyParas }) => trendCardHtml(i, title, tag, bodyParas)).join('');
     }
 
     // 资金全自动：按日缓慢累加 + 按整点小时小幅上涨（确定性，刷新可复现）
@@ -4717,7 +4848,7 @@
         i18n.en = Object.assign({}, enBase, rawFile, enBase);
         return i18n.en;
       }
-      // 非中英：只采纳「真的译过」的外置键；空串/串中文/仍是英文的交给运行时补译
+      // 非中英：英文底 + 外置已译键 + 内置日/马 UI 包（最高优先，杜绝串语）
       const merged = Object.assign({}, enBase);
       Object.keys(rawFile).forEach((k) => {
         const v = rawFile[k];
@@ -4725,6 +4856,8 @@
         if (looksUntranslated(v, code)) return;
         merged[k] = v;
       });
+      if (code === 'ja' && window.__VSTAR_STATIC_JA) Object.assign(merged, window.__VSTAR_STATIC_JA);
+      if (code === 'ms' && window.__VSTAR_STATIC_MS) Object.assign(merged, window.__VSTAR_STATIC_MS);
       i18n[code] = merged;
       return i18n[code];
     }
@@ -4732,6 +4865,8 @@
     async function setLanguage(code, manual) {
       const known = getWorldLangs().some((L) => L.code === code);
       if (!known) code = 'en';
+      // 取消进行中的正文机翻，避免日↔马切换时叠译乱码
+      localizeToken += 1;
       rebuildLangPack(code);
       lang = code;
       // 手动切换只作用于当前页；下次打开链接一律重新按 IP/地区
@@ -4739,7 +4874,6 @@
         localStorage.removeItem('vstar_lang_mode');
         localStorage.removeItem('vstar_lang_manual');
         sessionStorage.removeItem('vstar_lang_manual');
-        // 手动切换时清掉该语种旧的劣质机器翻译缓存，重新补齐
         if (manual) {
           localStorage.removeItem('vstar_i18n_fill_v2_' + code);
           localStorage.removeItem('vstar_i18n_fill_v3_' + code);
@@ -4747,14 +4881,21 @@
       } catch (_) {}
       applyI18n();
       closeModal('langModal');
-      // 非中英：强制补齐 UI 键 + 正文，再刷一遍，消除串语
+      // 只补 UI 字典键；不要再二次 applyI18n / 机翻整页 DOM（那是乱码主因）
       if (needsRuntimeTranslate()) {
-        if (manual) {
-          try { showToast(t('lang_picker_title') + '…', false); } catch (_) {}
-        }
         await ensureLangPackFilled(code, { priority: true, force: !!manual });
-        await localizeAllReadingContent(code);
-        if (lang === code) applyI18n();
+        if (lang === code) {
+          // 只刷新 data-i18n 文案，不还原/重渲整页
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (SAFARI_GATE_I18N_KEYS.includes(key)) return;
+            const value = t(key);
+            if (value == null || value === '') return;
+            if (key === 'hero_title') el.innerHTML = sanitizeBasicHtml(value);
+            else el.textContent = value;
+          });
+          updateLangButton();
+        }
       }
     }
 
@@ -4964,11 +5105,18 @@
           lang = code;
           rebuildLangPack(lang);
           applyI18n();
-          // 非中英：马上译当前页内容，避免内容还停在英文/中文
           if (needsRuntimeTranslate()) {
             await ensureLangPackFilled(lang, { priority: true, force: changed });
-            await localizeAllReadingContent(lang);
-            if (lang === code) applyI18n();
+            if (lang === code) {
+              document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (SAFARI_GATE_I18N_KEYS.includes(key)) return;
+                const value = t(key);
+                if (!value) return;
+                if (key === 'hero_title') el.innerHTML = sanitizeBasicHtml(value);
+                else el.textContent = value;
+              });
+            }
           }
         }
       } catch (_) {}
@@ -4993,6 +5141,11 @@
     }
 
     async function ensureLangPackFilled(code, opts) {
+      // 日/马已有内置完整 UI 包：不再跑现场机翻补键（避免半页乱码）
+      if (code === 'ja' || code === 'ms') {
+        rebuildLangPack(code);
+        return;
+      }
       if (!code || code === 'en' || code === 'zh' || code === 'zh-TW') return;
       const priority = !!(opts && opts.priority);
       const force = !!(opts && opts.force);
@@ -6249,8 +6402,6 @@
       if (name === 'explore') renderProjects();
       if (name === 'pulse') renderPulsePage();
       if (name === 'learn') renderTrends();
-      // 切页时把当前可见 .lang-en 正文译成当前语，避免一页马一页英
-      if (needsRuntimeTranslate()) localizeAllReadingContent(lang);
     }
 
     let pulseFeedCache = [];
