@@ -2483,9 +2483,9 @@
 
   <nav class="bottom-tabs" aria-label="Main panels">
     <button type="button" id="tab-explore" class="active" onclick="showPanel('explore')"><span>✦</span><span data-i18n="tab_explore">探索</span></button>
-    <button type="button" id="tab-pulse" onclick="showPanel('pulse')"><span>◈</span><span data-i18n="tab_pulse">动态</span></button>
-    <button type="button" id="tab-learn" onclick="showPanel('learn')"><span>◎</span><span data-i18n="tab_learn">了解</span></button>
-    <button type="button" id="tab-act" onclick="showPanel('act')"><span>➤</span><span data-i18n="tab_act">参与</span></button>
+    <button type="button" id="tab-pulse" onclick="openPanelTab('pulse')"><span>◈</span><span data-i18n="tab_pulse">动态</span></button>
+    <button type="button" id="tab-learn" onclick="openPanelTab('learn')"><span>◎</span><span data-i18n="tab_learn">了解</span></button>
+    <button type="button" id="tab-act" onclick="openPanelTab('act')"><span>➤</span><span data-i18n="tab_act">参与</span></button>
   </nav>
 
   <!-- 付款说明弹窗 -->
@@ -5629,12 +5629,49 @@
       csBusy = false;
     }
 
+    function getDeepPanel() {
+      const h = String(location.hash || '').replace(/^#/, '').trim().toLowerCase();
+      if (h === 'pulse' || h === 'learn' || h === 'act') return h;
+      try {
+        const q = new URLSearchParams(location.search).get('panel');
+        if (q === 'pulse' || q === 'learn' || q === 'act') return q;
+      } catch (_) {}
+      return '';
+    }
+
+    /** Pulse / Learn / Act：新标签打开同页对应内容，首页保持不动（不另建 HTML） */
+    function openPanelTab(name) {
+      if (name !== 'pulse' && name !== 'learn' && name !== 'act') {
+        showPanel(name);
+        return;
+      }
+      try {
+        const u = new URL(window.location.href);
+        u.hash = name;
+        // Safari：必须在点击手势里同步 open
+        const win = window.open(u.toString(), '_blank');
+        if (!win) showPanel(name); // 弹窗被拦时回退页内切换
+      } catch (_) {
+        showPanel(name);
+      }
+    }
+
     function showPanel(name) {
       const map = { explore: 'panel-explore', pulse: 'panel-pulse', learn: 'panel-learn', act: 'panel-act' };
+      if (!map[name]) name = 'explore';
       Object.keys(map).forEach((key) => {
         document.getElementById(map[key])?.classList.toggle('active', key === name);
         document.getElementById('tab-' + key)?.classList.toggle('active', key === name);
       });
+      try {
+        if (name === 'explore') {
+          if (location.hash && ['#pulse', '#learn', '#act'].includes(location.hash)) {
+            history.replaceState(null, '', location.pathname + location.search);
+          }
+        } else if (location.hash !== '#' + name) {
+          history.replaceState(null, '', location.pathname + location.search + '#' + name);
+        }
+      } catch (_) {}
       const scroller = document.getElementById('phoneScroll');
       if (scroller) scroller.scrollTop = 0;
       if (name === 'explore') renderProjects();
@@ -6204,6 +6241,14 @@
       const phoneFrame = document.getElementById('phoneFrame');
       if (!gate || !slidesEl || !enterBtn) return;
 
+      // 新标签深链（#pulse/#learn/#act）跳过进站广告，直接显示对应页
+      const deepPanel = getDeepPanel();
+      if (deepPanel) {
+        gate.classList.add('is-gone');
+        phoneFrame?.classList.remove('splash-locked');
+        return;
+      }
+
       // 已移除第 1 张（splash-01），从第 2 张起轮播
       const SPLASH_IMGS = Array.from({ length: 11 }, (_, i) =>
         'assets/splash/splash-' + String(i + 2).padStart(2, '0') + '.jpg?v=6'
@@ -6268,6 +6313,8 @@
       startHeroAds();
       startMoneyAutoRefresh();
       syncSafariViewportHeight();
+      const deepPanel = getDeepPanel();
+      if (deepPanel) showPanel(deepPanel);
     });
   </script>
 </body>
