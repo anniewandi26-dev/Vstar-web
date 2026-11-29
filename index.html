@@ -11,6 +11,14 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="apple-touch-icon" href="assets/p04-aria.jpg" />
   <title>VirtualStarAI | 全球虚拟人 IP 孵化与收益分成平台</title>
+  <script>
+    /* 尽早判定：非 Safari 则锁定，优先引导用 Safari 打开（http/https 均生效） */
+    (function () {
+      var ua = navigator.userAgent || '';
+      var isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Edg\/|OPR\/|Firefox|Android/i.test(ua);
+      if (!isSafari) document.documentElement.classList.add('need-safari');
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1519,12 +1527,129 @@
       55% { left: 120%; opacity: 0.85; }
       100% { left: 120%; opacity: 0; }
     }
+
+    /* ===== Safari 强制引导门（非 Safari 不可关闭） ===== */
+    .safari-gate {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 400;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow: hidden;
+    }
+    html.need-safari .safari-gate {
+      display: flex;
+    }
+    html.need-safari #splashGate,
+    html.need-safari .phone-screen {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .safari-gate-bg {
+      position: absolute;
+      inset: 0;
+      background: #07080f;
+    }
+    .safari-gate-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+    .safari-gate-slide.active { opacity: 1; }
+    .safari-gate-veil {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(124, 58, 237, 0.35), transparent 55%),
+        linear-gradient(180deg, rgba(7, 8, 15, 0.35) 0%, rgba(7, 8, 15, 0.72) 45%, rgba(7, 8, 15, 0.92) 100%);
+      pointer-events: none;
+    }
+    .safari-gate-card {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 340px);
+      padding: 1.35rem 1.2rem 1.25rem;
+      border-radius: 1.25rem;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      background: rgba(12, 10, 28, 0.72);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      box-shadow:
+        0 0 0 1px rgba(34, 211, 238, 0.12),
+        0 0 28px rgba(124, 58, 237, 0.35),
+        0 16px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .safari-gate-card h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      background: linear-gradient(90deg, #e9d5ff, #67e8f9 55%, #c4b5fd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      filter: drop-shadow(0 0 12px rgba(167, 139, 250, 0.55));
+    }
+    .safari-gate-card .sg-body {
+      margin: 0 0 0.85rem;
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: #ddd6fe;
+      text-shadow: 0 0 10px rgba(167, 139, 250, 0.35);
+    }
+    .safari-gate-card .sg-note {
+      margin: 0 0 1.1rem;
+      padding: 0.65rem 0.7rem;
+      border-radius: 0.75rem;
+      font-size: 0.72rem;
+      line-height: 1.55;
+      color: #a5f3fc;
+      background: rgba(8, 145, 178, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+    }
+    .safari-gate-btn {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.85), rgba(14, 165, 233, 0.75));
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow:
+        0 0 18px rgba(167, 139, 250, 0.55),
+        0 8px 24px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safari-gate-btn:active { transform: scale(0.98); }
   </style>
   <script src="langs.js?v=36"></script>
 </head>
 <body class="selection:bg-purple-600 selection:text-white">
 <div class="device-stage">
 <div class="phone-frame splash-locked" id="phoneFrame">
+
+  <!-- 非 Safari：不可关闭引导（背景 6 图 / 3 秒切换） -->
+  <div id="safariGate" class="safari-gate" role="alertdialog" aria-modal="true" aria-labelledby="safariGateTitle">
+    <div class="safari-gate-bg" id="safariGateBg" aria-hidden="true"></div>
+    <div class="safari-gate-veil" aria-hidden="true"></div>
+    <div class="safari-gate-card">
+      <h2 id="safariGateTitle" data-i18n="safari_gate_title">请使用 Safari 打开</h2>
+      <p class="sg-body" data-i18n="safari_gate_body">使用 Safari 浏览器打开此页面，可以更有效地操作，并获得更佳的彩色观感。</p>
+      <p class="sg-note" data-i18n="safari_gate_note">在 Safari 中打开后，网站即可正常运行，并且此提示将保持隐藏。</p>
+      <button type="button" id="safariGateBtn" class="safari-gate-btn" data-i18n="safari_gate_btn">使用 Safari 浏览器打开</button>
+    </div>
+  </div>
 
   <!-- 进站广告：12 张轮播，点击半透明按钮后 loading 10 秒再进站 -->
   <div id="splashGate" class="splash-gate" role="dialog" aria-modal="true" aria-label="VirtualStarAI Welcome">
@@ -2951,6 +3076,10 @@
         fund_cta_tron: '展开并复制 TRC20',
         fund_cta_eth: '展开并复制 ETH',
         fund_cta_hero: '支助技术人才 · 查看收款地址',
+        safari_gate_title: '请使用 Safari 打开',
+        safari_gate_body: '使用 Safari 浏览器打开此页面，可以更有效地操作，并获得更佳的彩色观感。',
+        safari_gate_note: '在 Safari 中打开后，网站即可正常运行，并且此提示将保持隐藏。',
+        safari_gate_btn: '使用 Safari 浏览器打开',
         fund_live: 'LIVE · 每小时更新',
         fund_raised_label: '已筹款',
         fund_goal_label: '目标',
@@ -3222,6 +3351,10 @@
         fund_cta_tron: 'Expand & copy TRC20',
         fund_cta_eth: 'Expand & copy ETH',
         fund_cta_hero: 'Support builders · see addresses',
+        safari_gate_title: 'Please open in Safari',
+        safari_gate_body: 'Opening this page in Safari gives smoother controls and a richer, more colorful viewing experience.',
+        safari_gate_note: 'Once opened in Safari, the site runs normally and this message stays hidden.',
+        safari_gate_btn: 'Open with Safari',
         fund_live: 'LIVE · updates hourly',
         fund_raised_label: 'Raised',
         fund_goal_label: 'Goal',
@@ -3405,7 +3538,7 @@
     }
     // 确保新增 UI 键在全部语言包都有英文回退，避免 undefined
     if (i18n.en) {
-      const ensureKeys = ['site_title', 'learn_guide_t', 'lang_auto_hint', 'toast_bad_tier', 'toast_bad_goal', 'toast_bad_form', 'toast_filter_empty', 'form_hint', 'pay_tx_ph', 'pay_contact_ph', 'ph_ip_name', 'ph_ip_goal', 'ph_ip_demo', 'ph_ip_plan', 'fund_eyebrow', 'fund_title', 'fund_desc', 'fund_tron_t', 'fund_tron_hint', 'fund_eth_t', 'fund_eth_hint', 'fund_warn', 'fund_cta_tron', 'fund_cta_eth', 'fund_cta_hero', 'fund_live', 'fund_raised_label', 'fund_goal_label', 'fund_donors_label', 'fund_avg_label', 'fund_updated_label', 'fund_howto', 'fund_thanks_t', 'fund_thanks_d', 'fund_remain', 'tab_pulse', 'pulse_eyebrow', 'pulse_title', 'pulse_sub', 'pulse_live', 'pulse_snap_support', 'pulse_snap_miles', 'pulse_snap_fund', 'pulse_hot_t', 'pulse_hot_cta', 'pulse_feed_t', 'pulse_digest_t', 'pulse_cat_t', 'pulse_spot_t', 'pulse_read_hint', 'pulse_cta_explore', 'pulse_cta_act', 'pulse_rank', 'pulse_pct', 'pulse_ago', 'pulse_type_support', 'pulse_type_mile', 'pulse_type_fund', 'pulse_type_review', 'pulse_type_settle', 'pulse_detail_close', 'pulse_detail_go', 'pulse_cat_idol', 'pulse_cat_streamer', 'pulse_cat_companion', 'learn_reads_title', 'learn_reads_sub', 'learn_card1_t', 'learn_card1_d', 'learn_card2_t', 'learn_card2_d', 'learn_card3_t', 'learn_card3_d', 'learn_card4_t', 'learn_card4_d', 'act_reads_title', 'act_reads_sub', 'act_card1_t', 'act_card1_d', 'act_card2_t', 'act_card2_d', 'act_card3_t', 'act_card3_d', 'act_card4_t', 'act_card4_d', 'read_more_hint', 'theme_read_close', 'theme_read_explore', 'theme_read_join'];
+      const ensureKeys = ['site_title', 'learn_guide_t', 'lang_auto_hint', 'toast_bad_tier', 'toast_bad_goal', 'toast_bad_form', 'toast_filter_empty', 'form_hint', 'pay_tx_ph', 'pay_contact_ph', 'ph_ip_name', 'ph_ip_goal', 'ph_ip_demo', 'ph_ip_plan', 'fund_eyebrow', 'fund_title', 'fund_desc', 'fund_tron_t', 'fund_tron_hint', 'fund_eth_t', 'fund_eth_hint', 'fund_warn', 'fund_cta_tron', 'fund_cta_eth', 'fund_cta_hero', 'fund_live', 'fund_raised_label', 'fund_goal_label', 'fund_donors_label', 'fund_avg_label', 'fund_updated_label', 'fund_howto', 'fund_thanks_t', 'fund_thanks_d', 'fund_remain', 'tab_pulse', 'pulse_eyebrow', 'pulse_title', 'pulse_sub', 'pulse_live', 'pulse_snap_support', 'pulse_snap_miles', 'pulse_snap_fund', 'pulse_hot_t', 'pulse_hot_cta', 'pulse_feed_t', 'pulse_digest_t', 'pulse_cat_t', 'pulse_spot_t', 'pulse_read_hint', 'pulse_cta_explore', 'pulse_cta_act', 'pulse_rank', 'pulse_pct', 'pulse_ago', 'pulse_type_support', 'pulse_type_mile', 'pulse_type_fund', 'pulse_type_review', 'pulse_type_settle', 'pulse_detail_close', 'pulse_detail_go', 'pulse_cat_idol', 'pulse_cat_streamer', 'pulse_cat_companion', 'learn_reads_title', 'learn_reads_sub', 'learn_card1_t', 'learn_card1_d', 'learn_card2_t', 'learn_card2_d', 'learn_card3_t', 'learn_card3_d', 'learn_card4_t', 'learn_card4_d', 'act_reads_title', 'act_reads_sub', 'act_card1_t', 'act_card1_d', 'act_card2_t', 'act_card2_d', 'act_card3_t', 'act_card3_d', 'act_card4_t', 'act_card4_d', 'read_more_hint', 'theme_read_close', 'theme_read_explore', 'theme_read_join', 'safari_gate_title', 'safari_gate_body', 'safari_gate_note', 'safari_gate_btn'];
       Object.keys(i18n).forEach((code) => {
         ensureKeys.forEach((k) => {
           if (!i18n[code][k]) i18n[code][k] = i18n.en[k] || i18n.zh?.[k] || k;
@@ -6432,6 +6565,89 @@
       }, 320);
     }, { passive: true });
 
+    /* ===== Safari 引导：非 Safari 优先跳转，否则不可关闭弹窗 + 6 图 / 3s ===== */
+    function isAppleSafariBrowser() {
+      const ua = navigator.userAgent || '';
+      return /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Edg\/|OPR\/|Firefox|Android/i.test(ua);
+    }
+
+    function buildSafariOpenUrl() {
+      const hostPath = location.host + location.pathname + location.search + location.hash;
+      const scheme = location.protocol === 'http:' ? 'x-safari-http' : 'x-safari-https';
+      return scheme + '://' + hostPath;
+    }
+
+    function tryOpenInSafari() {
+      const safariUrl = buildSafariOpenUrl();
+      const abs = location.href;
+      try {
+        // iOS / 部分环境：用 x-safari-http(s) 唤起系统 Safari（http 与 https 均可）
+        location.href = safariUrl;
+      } catch (_) {}
+      // 桌面 / 唤起失败时：复制链接并提示（弹窗本身不关闭）
+      setTimeout(() => {
+        if (!isAppleSafariBrowser()) {
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(abs);
+            }
+          } catch (_) {}
+          try {
+            showToast(t('safari_gate_btn') + ' · ' + abs, false);
+          } catch (_) {}
+        }
+      }, 900);
+    }
+
+    (function initSafariGate() {
+      const gate = document.getElementById('safariGate');
+      const bg = document.getElementById('safariGateBg');
+      const btn = document.getElementById('safariGateBtn');
+      if (!gate || !bg) return;
+
+      if (isAppleSafariBrowser()) {
+        document.documentElement.classList.remove('need-safari');
+        gate.style.display = 'none';
+        return;
+      }
+
+      document.documentElement.classList.add('need-safari');
+      const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=6'
+      );
+      imgs.forEach((src, i) => {
+        const div = document.createElement('div');
+        div.className = 'safari-gate-slide' + (i === 0 ? ' active' : '');
+        div.style.backgroundImage = 'url("' + src + '")';
+        bg.appendChild(div);
+        const pre = new Image();
+        pre.src = src;
+      });
+      let idx = 0;
+      setInterval(() => {
+        const slides = bg.querySelectorAll('.safari-gate-slide');
+        if (!slides.length) return;
+        slides[idx]?.classList.remove('active');
+        idx = (idx + 1) % slides.length;
+        slides[idx]?.classList.add('active');
+      }, 3000);
+
+      // 阻止背景滚动 / 关闭
+      gate.addEventListener('click', (e) => e.stopPropagation());
+      gate.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+      btn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        tryOpenInSafari();
+      });
+
+      // 进入页面即尝试唤起 Safari（失败则留在本弹窗）
+      setTimeout(() => {
+        if (!isAppleSafariBrowser()) tryOpenInSafari();
+      }, 400);
+    })();
+
     /* ===== 进站广告门：12 张 / 2 秒切换 → 半透明按钮 → loading 10 秒 ===== */
     (function initSplashGate() {
       const gate = document.getElementById('splashGate');
@@ -6442,6 +6658,9 @@
       const countdownEl = document.getElementById('splashCountdown');
       const phoneFrame = document.getElementById('phoneFrame');
       if (!gate || !slidesEl || !enterBtn) return;
+
+      // 非 Safari 引导门优先，不启动进站广告
+      if (document.documentElement.classList.contains('need-safari')) return;
 
       // 新标签深链（#pulse/#learn/#act）跳过进站广告，直接显示对应页
       const deepPanel = getDeepPanel();
