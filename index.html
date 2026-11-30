@@ -1424,7 +1424,7 @@
     }
 
     /* 进站招牌：按钮上方，仅 logo + 字（无外框） */
-    .splash-lockup {
+    .splash-lockup { display:none !important; /* removed watermark */
       position: absolute;
       left: 50%;
       top: calc(58% - 3.4rem);
@@ -1706,17 +1706,8 @@
       <i class="sf-corner bl"></i>
       <i class="sf-corner br"></i>
     </div>
-    <div class="splash-lockup" aria-label="VirtualStarAI">
-      <div class="sl-mark" aria-hidden="true">
-        <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
-        <span class="orbit"></span>
-        <span class="orbit o2"></span>
-        <span class="vs">vs</span>
-      </div>
-      <span class="sl-word">
-        <span class="w1">Virtual</span><span class="w2">Star</span><span class="w3"> AI</span>
-      </span>
-    </div>
+    <!-- splash-lockup removed: top/center VirtualStarAI watermark -->
+
     <div class="splash-ui" id="splashUi">
       <button type="button" id="splashEnterBtn" class="splash-enter-btn">
         Enter VirtualStarAI
