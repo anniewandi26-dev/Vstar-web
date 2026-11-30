@@ -7146,12 +7146,12 @@
         return;
       }
 
-      // 12 张开屏：splash-01 ~ splash-12 全轮播；首张优先，其余懒加载
+      // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=11'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=12'
       );
-      const SWITCH_MS = 2000;
-      const LOAD_MS = 10000; /* restore original 10s entry wait */
+      const SWITCH_MS = 2200;
+      const LOAD_MS = 1800; /* 进站等待缩短，避免点 Enter 后长时间卡住 */
 
       SPLASH_IMGS.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7160,21 +7160,30 @@
         img.alt = '';
         img.decoding = 'async';
         img.draggable = false;
+        img.width = 900;
+        img.height = 1955;
         if (i === 0) {
           img.src = src;
+          img.fetchPriority = 'high';
         } else {
           img.dataset.src = src;
-          img.loading = 'lazy';
         }
         div.appendChild(img);
         slidesEl.appendChild(div);
       });
+      const slideImgs = () => slidesEl.querySelectorAll('img');
       const warmSplash = (i) => {
-        const img = slidesEl.querySelectorAll('img')[i];
-        if (img && img.dataset.src && !img.src) {
+        const img = slideImgs()[i];
+        if (img && img.dataset.src && !img.getAttribute('src')) {
           img.src = img.dataset.src;
           delete img.dataset.src;
         }
+      };
+      const coolSplash = (i) => {
+        const img = slideImgs()[i];
+        if (!img || !img.getAttribute('src')) return;
+        if (!img.dataset.src) img.dataset.src = img.currentSrc || img.src;
+        img.removeAttribute('src');
       };
 
       let idx = 0;
@@ -7182,11 +7191,14 @@
       let timer = setInterval(() => {
         const list = slides();
         if (!list.length) return;
-        list[idx]?.classList.remove('active');
+        const prev = idx;
+        list[prev]?.classList.remove('active');
         idx = (idx + 1) % list.length;
         warmSplash(idx);
         warmSplash((idx + 1) % list.length);
         list[idx]?.classList.add('active');
+        // 卸掉上上一张，降低解码/内存压力
+        if (list.length > 2) coolSplash((prev + list.length - 1) % list.length);
       }, SWITCH_MS);
 
       function finishSplash() {
@@ -7196,6 +7208,14 @@
         setTimeout(() => {
           gate.classList.add('is-gone');
           phoneFrame?.classList.remove('splash-locked');
+          // 进站后清空开屏图，释放 GPU/内存
+          try {
+            slideImgs().forEach((img) => {
+              img.removeAttribute('src');
+              delete img.dataset.src;
+            });
+            slidesEl.innerHTML = '';
+          } catch (_) {}
         }, 360);
       }
 
