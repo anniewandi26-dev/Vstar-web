@@ -1653,6 +1653,30 @@
     .safari-gate-btn:active { transform: scale(0.98); }
   </style>
   <script src="langs.js?v=37"></script>
+  <script>
+    /* 自定义域名若未上传 assets：自动回退到 GitHub Pages 图床，避免 Teroka/Pulse 只剩渐变 */
+    (function () {
+      var CDN = 'https://anniewandi26-dev.github.io/Vstar-web/';
+      window.vstarMediaUrl = function (path) {
+        if (!path) return '';
+        var s = String(path);
+        if (/^(https?:|data:|blob:)/i.test(s)) return s;
+        s = s.replace(/^\.\//, '').split('?')[0];
+        return s;
+      };
+      window.vstarMediaFallback = function (el) {
+        if (!el || el.dataset.cdnTried === '1') return;
+        var src = el.getAttribute('src') || '';
+        if (src.indexOf('assets/') !== 0) return;
+        el.dataset.cdnTried = '1';
+        el.src = CDN + src;
+      };
+      document.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'IMG') window.vstarMediaFallback(t);
+      }, true);
+    })();
+  </script>
 </head>
 <body class="selection:bg-purple-600 selection:text-white">
 <div class="device-stage">
@@ -5443,7 +5467,7 @@
         return `
           <article class="glass-card pulse-card rounded-2xl overflow-hidden flex flex-col hover:border-purple-400/40 transition">
             <button type="button" class="project-cover h-cover text-left" style="background:${cover}" onclick="openProjectDetail('${safeId}')">
-              ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.name.en)}" loading="lazy" />` : ''}
+              ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(p.name.en)}" loading="lazy" onerror="vstarMediaFallback&&vstarMediaFallback(this)" />` : ''}
               <div class="cover-shine"></div>
             </button>
             <div class="p-5 flex flex-col flex-1 min-w-0">
@@ -5479,19 +5503,21 @@
 
     function getProjectStory(id, p) {
       const cl = contentLang();
-      return projectStories[id]?.[cl] || projectStories[id]?.zh || {
-        about: cl === 'zh'
-          ? `${p.name.zh} 由 ${p.studio} 发起，定位：${p.tagline.zh}。目标金额 ${formatMoney(p.goal)}，用于算力、美术升级与全球宣发。支持者可按档位参与，并在季度报告中查看预算执行。`
-          : `${p.name.en} by ${p.studio}: ${p.tagline.en}. Goal ${formatMoney(p.goal)} for compute, art, and GTM. Backers join by tier and review budget progress in quarterly reports.`,
-        budget: cl === 'zh'
-          ? ['算力与推理 35%', '美术与动作 25%', '全球宣发 25%', '法务与合规 10%', '应急储备 5%']
-          : ['Compute 35%', 'Art/motion 25%', 'Global GTM 25%', 'Legal 10%', 'Contingency 5%'],
-        milestones: cl === 'zh'
-          ? ['Demo 与人设锁定', '首月内容日历上线', '季度运营报告', '联合制作人结算']
-          : ['Demo + character lock', 'Month-1 calendar live', 'Quarterly ops report', 'Co-producer settlement'],
-        risks: cl === 'zh'
-          ? '平台算法、宣发成本与版权风险。未达里程碑时剩余预算按协议延期或公示处理，无固定回报保证。'
-          : 'Algorithm, GTM cost, and rights risks. Unused funds follow the agreement if milestones slip; no guaranteed return.',
+      const pack = projectStories[id];
+      // 非中文绝不回退到中文企划，避免马来语/日语页面串华语
+      if (cl === 'zh') {
+        return pack?.zh || pack?.en || {
+          about: `${p.name.zh} 由 ${p.studio} 发起，定位：${p.tagline.zh}。目标金额 ${formatMoney(p.goal)}，用于算力、美术升级与全球宣发。支持者可按档位参与，并在季度报告中查看预算执行。`,
+          budget: ['算力与推理 35%', '美术与动作 25%', '全球宣发 25%', '法务与合规 10%', '应急储备 5%'],
+          milestones: ['Demo 与人设锁定', '首月内容日历上线', '季度运营报告', '联合制作人结算'],
+          risks: '平台算法、宣发成本与版权风险。未达里程碑时剩余预算按协议延期或公示处理，无固定回报保证。',
+        };
+      }
+      return pack?.en || {
+        about: `${p.name.en} by ${p.studio}: ${p.tagline.en}. Goal ${formatMoney(p.goal)} for compute, art, and GTM. Backers join by tier and review budget progress in quarterly reports.`,
+        budget: ['Compute 35%', 'Art/motion 25%', 'Global GTM 25%', 'Legal 10%', 'Contingency 5%'],
+        milestones: ['Demo + character lock', 'Month-1 calendar live', 'Quarterly ops report', 'Co-producer settlement'],
+        risks: 'Algorithm, GTM cost, and rights risks. Unused funds follow the agreement if milestones slip; no guaranteed return.',
       };
     }
 
@@ -5512,39 +5538,31 @@
       openModal('projectDetailModal');
 
       const cl = contentLang();
-      let story = getProjectStory(id, p);
-      if (needsRuntimeTranslate()) {
-        story = {
-          about: await translateCached(story.about, lang),
-          budget: await Promise.all((story.budget || []).map((b) => translateCached(b, lang))),
-          milestones: await Promise.all((story.milestones || []).map((b) => translateCached(b, lang))),
-          risks: await translateCached(story.risks, lang),
-        };
-      }
+      // 企划正文：中文用中文，其它语种固定英文源（UI 标签仍走 t()，避免串华语）
+      const story = getProjectStory(id, p);
       const pct = Math.min(100, Math.round((p.raised / p.goal) * 100));
       const img = p.image && /^assets\/[a-zA-Z0-9._-]+$/.test(p.image) ? p.image : '';
       const labels = {
         brief: t('read_brief'),
-        budget: await txPair('Published budget split', '预算结构（公示）'),
-        miles: await txPair('Milestones', '里程碑'),
-        risks: await txPair('Risks', '风险与处理'),
-        tiers: t('tier_title') || await txPair('Tiers', '支持档位'),
+        budget: cl === 'zh' ? '预算结构（公示）' : 'Published budget split',
+        miles: cl === 'zh' ? '里程碑' : 'Milestones',
+        risks: cl === 'zh' ? '风险与处理' : 'Risks',
+        tiers: t('tier_title'),
         backers: t('backers'),
         raised: t('raised_of'),
         goal: t('of_goal'),
       };
-      const tierLine = await txPair(
-        '$15 / $50 / $500 / $5,000 / $50,000 · From $15 supporter badge; no guaranteed return.',
-        '$15 / $50 / $500 / $5,000 / $50,000 · 从 $15 支持者徽章入门；无固定回报保证。'
-      );
+      const tierLine = cl === 'zh'
+        ? '$15 / $50 / $500 / $5,000 / $50,000 · 从 $15 支持者徽章入门；无固定回报保证。'
+        : '$15 / $50 / $500 / $5,000 / $50,000 · From $15 supporter badge; no guaranteed return.';
       const dispName = p.name[cl] || p.name.en;
-      const dispTag = cl === 'zh' ? p.tagline.zh : await txPair(p.tagline.en, p.tagline.zh);
+      const dispTag = cl === 'zh' ? p.tagline.zh : (p.tagline.en || '');
 
       // 若用户已关掉弹层，不再回写
       if (document.getElementById('projectDetailModal')?.classList.contains('hidden')) return;
 
       body.innerHTML = `
-        ${img ? `<img src="${escapeHtml(img)}" alt="" class="w-full h-40 object-cover rounded-xl mb-3" loading="lazy" />` : `<div class="w-full h-28 rounded-xl mb-3" style="background:${escapeHtml(p.cover || '#312e81')}"></div>`}
+        ${img ? `<img src="${escapeHtml(img)}" alt="" class="w-full h-40 object-cover rounded-xl mb-3" loading="lazy" onerror="vstarMediaFallback&&vstarMediaFallback(this)" />` : `<div class="w-full h-28 rounded-xl mb-3" style="background:${escapeHtml(p.cover || '#312e81')}"></div>`}
         <h3 class="text-xl font-bold text-white pr-6 i18n-break">${escapeHtml(dispName)}</h3>
         <p class="text-xs text-purple-300 mt-1">${escapeHtml(p.studio || '')}</p>
         <p class="text-xs text-slate-400 mt-2 i18n-break">${escapeHtml(dispTag || '')}</p>
@@ -6714,7 +6732,8 @@
       const entry = THEME_READS[id];
       if (!entry) return;
       const cl = contentLang();
-      const pack = entry[cl] || entry.en;
+      // 马来/日语等：只用英文长文，绝不落到中文包
+      const pack = (cl === 'zh' ? entry.zh : entry.en) || entry.en;
       body.innerHTML = `
         <h4>${escapeHtml(pack.title || '')}</h4>
         ${sanitizeBasicHtml(pack.html || '')}
@@ -6750,9 +6769,10 @@
         const name = (p.name && (p.name[cl] || p.name.en || p.name.zh)) || p.id;
         const img = p.image && /^assets\/[a-zA-Z0-9._-]+$/.test(p.image) ? p.image : '';
         const tag = p.tagline?.[cl] || p.tagline?.en || '';
+        const spotImg = img ? (window.vstarMediaUrl ? vstarMediaUrl(img) : img) : '';
         spotBox.innerHTML = `
           <button type="button" class="glass-card w-full rounded-2xl overflow-hidden text-left border border-fuchsia-500/25" onclick="openPulseDetail('spot')">
-            <div class="h-28 bg-cover bg-center" style="background-image:url('${escapeHtml(img)}')"></div>
+            <div class="h-28 bg-cover bg-center pulse-spot-cover" data-asset="${escapeHtml(img)}" style="background-image:url('${escapeHtml(spotImg)}')"></div>
             <div class="p-3">
               <div class="text-sm font-extrabold text-white">${escapeHtml(name)}</div>
               <div class="text-[11px] text-slate-400 mt-1 i18n-break">${escapeHtml(tag)}</div>
@@ -6799,7 +6819,7 @@
           return `
             <button type="button" class="pulse-hot-row glass-card w-full rounded-xl p-2.5 flex items-center gap-2.5 text-left" onclick="openPulseDetail('hot_${String(p.id).replace(/[^a-zA-Z0-9_-]/g, '')}')">
               <span class="text-[10px] font-bold text-fuchsia-300 w-8 shrink-0">${escapeHtml(rankLabel)}</span>
-              <img src="${escapeHtml(img)}" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0" loading="lazy" />
+              <img src="${escapeHtml(img)}" alt="" class="w-9 h-9 rounded-lg object-cover shrink-0" loading="lazy" onerror="vstarMediaFallback&&vstarMediaFallback(this)" />
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-white truncate">${escapeHtml(name)}</div>
                 <div class="text-[10px] text-slate-500 truncate">${escapeHtml(p.studio || '')}</div>
@@ -6811,6 +6831,17 @@
             </button>`;
         }).join('');
       }
+
+      // Pulse 背景图若本地 404，回退 GitHub Pages
+      document.querySelectorAll('.pulse-spot-cover[data-asset]').forEach((el) => {
+        const asset = el.getAttribute('data-asset');
+        if (!asset) return;
+        const probe = new Image();
+        probe.onerror = () => {
+          el.style.backgroundImage = 'url("https://anniewandi26-dev.github.io/Vstar-web/' + asset + '")';
+        };
+        probe.src = asset;
+      });
 
       const digestBox = document.getElementById('pulseDigest');
       if (digestBox) {
