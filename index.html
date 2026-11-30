@@ -7091,20 +7091,18 @@
 
       // 新标签深链（#pulse/#learn/#act）跳过进站广告，直接显示对应页
       const deepPanel = getDeepPanel();
-      let seenSplash = false;
-      try { seenSplash = localStorage.getItem('vstar_splash_done') === '1'; } catch (_) {}
-      if (deepPanel || seenSplash) {
+      if (deepPanel) {
         gate.classList.add('is-gone');
         phoneFrame?.classList.remove('splash-locked');
         return;
       }
 
-      // 已移除第 1 张（splash-01），从第 2 张起轮播；首张优先，其余懒加载
-      const SPLASH_IMGS = Array.from({ length: 3 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 2).padStart(2, '0') + '.jpg?v=9'
+      // 12 张开屏：splash-01 ~ splash-12 全轮播；首张优先，其余懒加载
+      const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=10'
       );
-      const SWITCH_MS = 2500;
-      const LOAD_MS = 800; /* was 10000 — main entry lag */
+      const SWITCH_MS = 2000;
+      const LOAD_MS = 10000; /* restore original 10s entry wait */
 
       SPLASH_IMGS.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7145,7 +7143,6 @@
       function finishSplash() {
         clearInterval(timer);
         timer = null;
-        try { localStorage.setItem('vstar_splash_done', '1'); } catch (_) {}
         gate.classList.add('is-exiting');
         setTimeout(() => {
           gate.classList.add('is-gone');
