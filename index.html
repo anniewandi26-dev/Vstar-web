@@ -1234,13 +1234,13 @@
     }
     .splash-ui.is-off { display: none !important; }
 
-    /* floating transparent brand — no black plate */
+    /* floating brand: above veil/frame, no plate, never covered */
     .splash-lockup {
       display: flex !important;
       position: absolute !important;
-      left: 4% !important;
+      left: 3.5% !important;
       right: auto !important;
-      top: 3.2% !important;
+      top: 2.2% !important;
       bottom: auto !important;
       transform: none !important;
       margin: 0 !important;
@@ -1250,18 +1250,24 @@
       box-shadow: none !important;
       filter: none !important;
       gap: 0 !important;
-      z-index: 6 !important;
+      z-index: 30 !important;
       pointer-events: none !important;
       max-width: 92% !important;
+      isolation: isolate;
     }
     .splash-lockup .sl-logo {
       display: block !important;
       height: auto !important;
-      width: min(88vw, 420px) !important;
-      max-width: 420px !important;
+      width: min(86vw, 400px) !important;
+      max-width: 400px !important;
       object-fit: contain !important;
       background: transparent !important;
-      filter: drop-shadow(0 2px 10px rgba(0,0,0,0.35));
+      mix-blend-mode: normal !important;
+      opacity: 1 !important;
+      filter:
+        drop-shadow(0 0 6px rgba(255,255,255,0.35))
+        drop-shadow(0 0 14px rgba(192,132,252,0.65))
+        drop-shadow(0 2px 8px rgba(0,0,0,0.25));
     }
     .splash-lockup .sl-mark,
     .splash-lockup .sl-word { display: none !important; }
@@ -1354,6 +1360,7 @@
 
     /* 进站闪亮外框：贴齐边角 + 更粗荧光 */
     .splash-shine-frame {
+      /* keep under splash brand lockup */
       position: absolute;
       inset: 0;
       z-index: 4;
@@ -1737,7 +1744,7 @@
     
 
     <div class="splash-lockup" id="splashBrand" aria-label="VirtualStarAI">
-      <img class="sl-logo" src="assets/logo-splash-lockup.png?v=23" alt="VirtualStarAI" width="420" height="110" decoding="async" />
+      <img class="sl-logo" src="assets/logo-splash-lockup.png?v=24" alt="VirtualStarAI" width="420" height="110" decoding="async" />
     </div>
     <div class="splash-ui" id="splashUi">
       <button type="button" id="splashEnterBtn" class="splash-enter-btn">
@@ -7106,7 +7113,7 @@
 
       // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
       const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=23'
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=24'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7167,7 +7174,7 @@
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=23'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=24'
       );
       const SWITCH_MS = 2200;
       const LOAD_MS = 1800; /* 进站等待缩短，避免点 Enter 后长时间卡住 */
