@@ -15,7 +15,7 @@
     /* 尽早判定：非 Safari 则锁定；并按时区预标语言，避免首屏卡英文 */
     (function () {
       var ua = navigator.userAgent || '';
-      var isSafari = true; /* perf: allow all browsers, skip Safari gate */
+      var isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Edg\/|OPR\/|Firefox|Android/i.test(ua);
       if (!isSafari) document.documentElement.classList.add('need-safari');
       try {
         var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -7093,10 +7093,6 @@
       const btn = document.getElementById('safariGateBtn');
       if (!gate || !bg) return;
 
-      // perf: never block entry behind Safari gate
-      document.documentElement.classList.remove('need-safari');
-      gate.style.display = 'none';
-      return;
 
       if (isAppleSafariBrowser()) {
         document.documentElement.classList.remove('need-safari');
@@ -7113,7 +7109,7 @@
 
       // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
       const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=27'
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=28'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7174,7 +7170,7 @@
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=27'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=28'
       );
       const SWITCH_MS = 2200;
       const LOAD_MS = 1800; /* 进站等待缩短，避免点 Enter 后长时间卡住 */
