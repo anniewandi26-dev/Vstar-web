@@ -3924,9 +3924,10 @@
     function t(key) {
       const pack = i18n[lang] || i18n.en || {};
       let v = pack[key];
-      // 马来/日语等：若字典值意外含中文，当作无效并回退英文
+      // 日/韩可用汉字；拉丁语种才拦截误混中文
       if (v != null && String(v).trim() !== '') {
-        if ((lang === 'zh' || lang === 'zh-TW') || !hasCJK(v)) return v;
+        if (lang === 'zh' || lang === 'zh-TW' || lang === 'ja' || lang === 'ko') return v;
+        if (!hasCJK(v)) return v;
       }
       const en = i18n.en?.[key];
       if (en != null && String(en).trim() !== '') return en;
@@ -4389,14 +4390,26 @@
       const token = (renderTrends._token = (renderTrends._token || 0) + 1);
       const wantLang = lang;
       const cl = contentLang();
-      // 只渲染中/英双语源：非中文一律英文，避免日/马等现场机翻半页乱码
-      void token; void wantLang;
-      box.innerHTML = TRENDS.map((tr, i) => {
-        const title = cl === 'zh' ? tr.title.zh : tr.title.en;
-        const tag = cl === 'zh' ? tr.tag.zh : tr.tag.en;
-        const bodyParas = cl === 'zh' ? (tr.body.zh || []) : (tr.body.en || []);
-        return trendCardHtml(i, title, tag, bodyParas);
-      }).join('');
+      const rows = TRENDS.map((tr, i) => ({
+        i,
+        title: cl === 'zh' ? tr.title.zh : tr.title.en,
+        tag: cl === 'zh' ? tr.tag.zh : tr.tag.en,
+        body: cl === 'zh' ? (tr.body.zh || []) : (tr.body.en || []),
+      }));
+      box.innerHTML = rows.map((r) => trendCardHtml(r.i, r.title, r.tag, r.body)).join('');
+      // 日语/马来等：把英文趋势卡译成当前语言
+      if (cl === 'zh' || wantLang === 'en' || typeof needsRuntimeTranslate !== 'function' || !needsRuntimeTranslate()) return;
+      const translated = await Promise.all(rows.map(async (r) => {
+        try {
+          const title = (await translateCached(r.title, wantLang)) || r.title;
+          const tag = (await translateCached(r.tag, wantLang)) || r.tag;
+          const body = [];
+          for (const p of (r.body || [])) body.push((await translateCached(p, wantLang)) || p);
+          return { i: r.i, title, tag, body };
+        } catch (_) { return r; }
+      }));
+      if (token !== renderTrends._token || lang !== wantLang) return;
+      box.innerHTML = translated.map((r) => trendCardHtml(r.i, r.title, r.tag, r.body)).join('');
     }
 
     // 资金全自动：按日缓慢累加 + 按整点小时小幅上涨（确定性，刷新可复现）
@@ -5178,7 +5191,18 @@
       if (code === 'ja' || code === 'ms') {
         rebuildLangPack(code);
         if (lang === code) {
+          try {
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+              const key = el.getAttribute('data-i18n');
+              if (SAFARI_GATE_I18N_KEYS.includes(key)) return;
+              const value = t(key);
+              if (value == null || value === '') return;
+              if (key === 'hero_title') el.innerHTML = sanitizeBasicHtml(value);
+              else el.textContent = value;
+            });
+          } catch (_) {}
           try { renderProjects(); } catch (_) {}
+          try { renderTrends(); } catch (_) {}
           try { renderInjectors(); } catch (_) {}
           try { if (document.getElementById('panel-pulse')?.classList.contains('active')) renderPulsePage(); } catch (_) {}
         }
