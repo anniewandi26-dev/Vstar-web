@@ -3917,11 +3917,17 @@
       { name: 'Finn Blake', country: { zh: '冰岛', en: 'Iceland' }, tier: 5000, project: 'Aurora Veil' },
     ];
 
+    function hasCJK(text) {
+      return /[\u4e00-\u9fff]/.test(String(text || ''));
+    }
+
     function t(key) {
       const pack = i18n[lang] || i18n.en || {};
-      const v = pack[key];
-      if (v != null && String(v).trim() !== '') return v;
-      // 非中文语种绝不回退到中文，避免页面串语
+      let v = pack[key];
+      // 马来/日语等：若字典值意外含中文，当作无效并回退英文
+      if (v != null && String(v).trim() !== '') {
+        if ((lang === 'zh' || lang === 'zh-TW') || !hasCJK(v)) return v;
+      }
       const en = i18n.en?.[key];
       if (en != null && String(en).trim() !== '') return en;
       if (lang === 'zh' || lang === 'zh-TW') {
@@ -5171,6 +5177,11 @@
       // 日/马已有内置完整 UI 包：不再跑现场机翻补键（避免半页乱码）
       if (code === 'ja' || code === 'ms') {
         rebuildLangPack(code);
+        if (lang === code) {
+          try { renderProjects(); } catch (_) {}
+          try { renderInjectors(); } catch (_) {}
+          try { if (document.getElementById('panel-pulse')?.classList.contains('active')) renderPulsePage(); } catch (_) {}
+        }
         return;
       }
       if (!code || code === 'en' || code === 'zh' || code === 'zh-TW') return;
@@ -5458,8 +5469,10 @@
       }
       const rows = await Promise.all(list.map(async (p) => {
         const pct = Math.min(100, Math.round((p.raised / Math.max(1, p.goal)) * 100));
-        const name = p.name[cl] || p.name.en;
-        const tagline = cl === 'zh' ? p.tagline.zh : await txPair(p.tagline.en, p.tagline.zh);
+        const name = (cl === 'zh' ? (p.name.zh || p.name.en) : (p.name.en || p.name.zh)) || p.id;
+        // 非中文：项目简介只用英文源，绝不回落中文（马来语串华语的主因）
+        let tagline = cl === 'zh' ? (p.tagline.zh || p.tagline.en || '') : (p.tagline.en || '');
+        if (cl !== 'zh' && hasCJK(tagline)) tagline = p.tagline.en || '';
         return { p, pct, name, tagline };
       }));
       if (token !== renderProjects._token) return;
@@ -5559,7 +5572,7 @@
         ? '$15 / $50 / $500 / $5,000 / $50,000 · 从 $15 支持者徽章入门；无固定回报保证。'
         : '$15 / $50 / $500 / $5,000 / $50,000 · From $15 supporter badge; no guaranteed return.';
       const dispName = p.name[cl] || p.name.en;
-      const dispTag = cl === 'zh' ? p.tagline.zh : (p.tagline.en || '');
+      const dispTag = cl === 'zh' ? (p.tagline.zh || p.tagline.en || '') : (p.tagline.en || '');
 
       // 若用户已关掉弹层，不再回写
       if (document.getElementById('projectDetailModal')?.classList.contains('hidden')) return;
@@ -6549,8 +6562,8 @@
         const p = live.find((x) => x.id === id);
         if (!p) return;
         projectId = p.id;
-        const name = p.name?.[cl] || p.name?.en || p.id;
-        const tag = p.tagline?.[cl] || p.tagline?.en || '';
+        const name = (cl === 'zh' ? (p.name?.zh || p.name?.en) : (p.name?.en || p.name?.zh)) || p.id;
+        const tag = (cl === 'zh' ? (p.tagline?.zh || p.tagline?.en) : (p.tagline?.en || '')) || '';
         const pct = Math.min(99, Math.round((p.raised / p.goal) * 100));
         title = name;
         html = cl === 'zh'
@@ -6591,10 +6604,10 @@
         const p = ranked[0];
         if (!p) return;
         projectId = p.id;
-        const name = p.name?.[cl] || p.name?.en || p.id;
+        const name = (cl === 'zh' ? (p.name?.zh || p.name?.en) : (p.name?.en || p.name?.zh)) || p.id;
         title = name;
         html = cl === 'zh'
-          ? `<h4>焦点：${escapeHtml(name)}</h4><p>${escapeHtml(p.tagline?.[cl] || '')}</p><p>本周按进度领先进入焦点位。适合先读完整企划：预算结构、里程碑日历与风险说明，再决定档位。</p>`
+          ? `<h4>焦点：${escapeHtml(name)}</h4><p>${escapeHtml(p.tagline?.zh || '')}</p><p>本周按进度领先进入焦点位。适合先读完整企划：预算结构、里程碑日历与风险说明，再决定档位。</p>`
           : `<h4>Spotlight: ${escapeHtml(name)}</h4><p>${escapeHtml(p.tagline?.en || '')}</p><p>Leading progress puts this IP in spotlight. Read the full brief—budget, milestone calendar, risks—before choosing a tier.</p>`;
       } else {
         return;
@@ -6771,7 +6784,7 @@
         const p = ranked[0];
         const name = (p.name && (p.name[cl] || p.name.en || p.name.zh)) || p.id;
         const img = p.image && /^assets\/[a-zA-Z0-9._-]+$/.test(p.image) ? p.image : '';
-        const tag = p.tagline?.[cl] || p.tagline?.en || '';
+        const tag = (cl === 'zh' ? (p.tagline?.zh || p.tagline?.en) : (p.tagline?.en || '')) || '';
         const spotImg = img ? (window.vstarMediaUrl ? vstarMediaUrl(img) : img) : '';
         spotBox.innerHTML = `
           <button type="button" class="glass-card w-full rounded-2xl overflow-hidden text-left border border-fuchsia-500/25" onclick="openPulseDetail('spot')">
