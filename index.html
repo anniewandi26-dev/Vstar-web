@@ -1656,7 +1656,7 @@
   <script>
     /* 自定义域名若未上传 assets：自动回退到 GitHub Pages 图床，避免 Teroka/Pulse 只剩渐变 */
     (function () {
-      var CDN = 'https://anniewandi26-dev.github.io/Vstar-web/';
+      var CDN = 'https://cdn.jsdelivr.net/gh/anniewandi26-dev/Vstar-web@main/';
       window.vstarMediaUrl = function (path) {
         if (!path) return '';
         var s = String(path);
@@ -6838,7 +6838,7 @@
         if (!asset) return;
         const probe = new Image();
         probe.onerror = () => {
-          el.style.backgroundImage = 'url("https://anniewandi26-dev.github.io/Vstar-web/' + asset + '")';
+          el.style.backgroundImage = 'url("https://cdn.jsdelivr.net/gh/anniewandi26-dev/Vstar-web@main/' + asset + '")';
         };
         probe.src = asset;
       });
