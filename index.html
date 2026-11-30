@@ -1250,7 +1250,7 @@
       box-shadow: none !important;
       filter: none !important;
       gap: 0 !important;
-      z-index: 40 !important;
+      z-index: 420 !important;
       pointer-events: none !important;
       max-width: 92% !important;
       isolation: isolate;
@@ -1728,6 +1728,10 @@
     </div>
   </div>
 
+  <!-- 顶部品牌：Safari 门 / 进站广告共用，避免被 need-safari 隐藏 -->
+  <div class="splash-lockup" id="splashBrand" aria-label="VirtualStarAI">
+    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=29" alt="VirtualStarAI" width="420" height="110" decoding="async" />
+  </div>
   <!-- 进站广告：12 张轮播，点击半透明按钮后 loading 10 秒再进站 -->
   <div id="splashGate" class="splash-gate" role="dialog" aria-modal="true" aria-label="VirtualStarAI Welcome">
     <div class="splash-slides" id="splashSlides" aria-hidden="true"></div>
@@ -1743,9 +1747,6 @@
     </div>
     
 
-    <div class="splash-lockup" id="splashBrand" aria-label="VirtualStarAI">
-      <img class="sl-logo" src="assets/logo-splash-lockup.png?v=27" alt="VirtualStarAI" width="420" height="110" decoding="async" />
-    </div>
     <div class="splash-ui" id="splashUi">
       <button type="button" id="splashEnterBtn" class="splash-enter-btn">
         Enter
@@ -7109,7 +7110,7 @@
 
       // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
       const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=28'
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=29'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7170,7 +7171,7 @@
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=28'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=29'
       );
       const SWITCH_MS = 2200;
       const LOAD_MS = 1800; /* 进站等待缩短，避免点 Enter 后长时间卡住 */
