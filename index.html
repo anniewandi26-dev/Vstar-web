@@ -1425,7 +1425,7 @@
     }
 
     /* 进站招牌：按用户标注，拉到 Enter 按钮正上方（12 张背景共用） */
-    .splash-lockup {
+    .splash-lockup { display:none !important;
       position: relative;
       left: auto;
       top: auto;
@@ -1726,15 +1726,7 @@
     
 
     <div class="splash-ui" id="splashUi">
-      <div class="splash-lockup" aria-label="VirtualStarAI">
-        <div class="sl-mark" aria-hidden="true">
-          <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
-          <span class="orbit"></span>
-          <span class="orbit o2"></span>
-          <span class="vs">VS</span>
-        </div>
-        <span class="sl-word"><span class="w1">Virtual</span><span class="w2">Star</span><span class="w3">AI</span></span>
-      </div>
+
       <button type="button" id="splashEnterBtn" class="splash-enter-btn">
         Enter VirtualStarAI
       </button>
@@ -7162,7 +7154,7 @@
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=14'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=15'
       );
       const SWITCH_MS = 2200;
       const LOAD_MS = 1800; /* 进站等待缩短，避免点 Enter 后长时间卡住 */
