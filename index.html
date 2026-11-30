@@ -1234,9 +1234,9 @@
     }
     .splash-ui.is-off { display: none !important; }
 
-    /* floating brand: above veil/frame, no plate, never covered */
+    /* floating brand: only on Safari gate / splash; never on main page */
     .splash-lockup {
-      display: flex !important;
+      display: none !important;
       position: absolute !important;
       left: 3.5% !important;
       right: auto !important;
@@ -1254,6 +1254,12 @@
       pointer-events: none !important;
       max-width: 92% !important;
       isolation: isolate;
+    }
+
+    html.need-safari #splashBrand,
+    .phone-frame.splash-locked #splashBrand {
+      display: flex !important;
+      visibility: visible !important;
     }
     .splash-lockup .sl-logo {
       display: block !important;
@@ -1466,6 +1472,12 @@
     /* legacy splash-lockup extras kept inert; floating brand rules above win */
     .splash-lockup-legacy-unused {
       display: none;
+    }
+
+    html.need-safari #splashBrand,
+    .phone-frame.splash-locked #splashBrand {
+      display: flex !important;
+      visibility: visible !important;
     }
     .splash-lockup .sl-logo { display: block !important; }
     .splash-lockup .sl-mark {
@@ -1730,7 +1742,7 @@
 
   <!-- 顶部品牌：Safari 门 / 进站广告共用，避免被 need-safari 隐藏 -->
   <div class="splash-lockup" id="splashBrand" aria-label="VirtualStarAI">
-    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=29" alt="VirtualStarAI" width="420" height="110" decoding="async" />
+    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=30" alt="VirtualStarAI" width="420" height="110" decoding="async" />
   </div>
   <!-- 进站广告：12 张轮播，点击半透明按钮后 loading 10 秒再进站 -->
   <div id="splashGate" class="splash-gate" role="dialog" aria-modal="true" aria-label="VirtualStarAI Welcome">
@@ -1757,7 +1769,7 @@
       <div class="splash-load-title">Loading…</div>
       <div class="splash-load-sub">Preparing your experience</div>
       <div class="splash-progress"><i id="splashProgressBar"></i></div>
-      <div class="splash-countdown"><span id="splashCountdown">2</span>s</div>
+      <div class="splash-countdown"><span id="splashCountdown">10</span>s</div>
     </div>
   </div>
 
@@ -7110,7 +7122,7 @@
 
       // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
       const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=29'
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=30'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7166,15 +7178,16 @@
       if (deepPanel) {
         gate.classList.add('is-gone');
         phoneFrame?.classList.remove('splash-locked');
+        document.getElementById('splashBrand')?.style.setProperty('display','none','important');
         return;
       }
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=29'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=30'
       );
       const SWITCH_MS = 2200;
-      const LOAD_MS = 1800; /* 进站等待缩短，避免点 Enter 后长时间卡住 */
+      const LOAD_MS = 10000; /* 点 Enter 后等待 10 秒再进主页 */
 
       SPLASH_IMGS.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7225,6 +7238,7 @@
       }, SWITCH_MS);
 
       function finishSplash() {
+        document.getElementById('splashBrand')?.style.setProperty('display','none','important');
         clearInterval(timer);
         timer = null;
         gate.classList.add('is-exiting');
@@ -7245,7 +7259,7 @@
       enterBtn.addEventListener('click', () => {
         enterBtn.disabled = true;
         document.getElementById('splashUi')?.classList.add('is-off');
-        document.getElementById('splashBrand')?.style.setProperty('display','none');
+        document.getElementById('splashBrand')?.style.setProperty('display','none','important');
         loadingEl?.classList.add('is-on');
         const started = Date.now();
         const tick = () => {
