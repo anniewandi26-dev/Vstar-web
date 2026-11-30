@@ -1257,8 +1257,8 @@
     .splash-lockup .sl-logo {
       display: block !important;
       height: auto !important;
-      width: min(78vw, 340px) !important;
-      max-width: 340px !important;
+      width: min(88vw, 420px) !important;
+      max-width: 420px !important;
       object-fit: contain !important;
       background: transparent !important;
       filter: drop-shadow(0 2px 10px rgba(0,0,0,0.35));
@@ -1456,32 +1456,11 @@
       border-radius: 0;
     }
 
-    /* 进站招牌：按用户标注，拉到 Enter 按钮正上方（12 张背景共用） */
-    .splash-lockup {
-      position: relative;
-      left: auto;
-      top: auto;
-      transform: none;
-      z-index: 5;
-      display: flex !important;
-      align-items: center;
-      justify-content: center;
-      gap: 0.7rem;
-      pointer-events: none;
-      max-width: calc(100% - 1.2rem);
-      margin: 0 0 0.45rem;
-      padding: 0;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      filter:
-        drop-shadow(0 0 10px rgba(255,0,200,0.55))
-        drop-shadow(0 0 22px rgba(0,255,255,0.45));
+    /* legacy splash-lockup extras kept inert; floating brand rules above win */
+    .splash-lockup-legacy-unused {
+      display: none;
     }
-    .splash-lockup .sl-logo { display: none !important; }
+    .splash-lockup .sl-logo { display: block !important; }
     .splash-lockup .sl-mark {
       position: relative;
       flex-shrink: 0;
@@ -1758,7 +1737,7 @@
     
 
     <div class="splash-lockup" id="splashBrand" aria-label="VirtualStarAI">
-      <img class="sl-logo" src="assets/logo-splash-lockup.png?v=22" alt="VirtualStarAI" width="340" height="90" decoding="async" />
+      <img class="sl-logo" src="assets/logo-splash-lockup.png?v=23" alt="VirtualStarAI" width="420" height="110" decoding="async" />
     </div>
     <div class="splash-ui" id="splashUi">
       <button type="button" id="splashEnterBtn" class="splash-enter-btn">
@@ -7127,7 +7106,7 @@
 
       // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
       const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=22'
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=23'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7188,7 +7167,7 @@
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=22'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=23'
       );
       const SWITCH_MS = 2200;
       const LOAD_MS = 1800; /* 进站等待缩短，避免点 Enter 后长时间卡住 */
