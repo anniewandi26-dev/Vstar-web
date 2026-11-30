@@ -15,7 +15,7 @@
     /* 尽早判定：非 Safari 则锁定；并按时区预标语言，避免首屏卡英文 */
     (function () {
       var ua = navigator.userAgent || '';
-      var isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Edg\/|OPR\/|Firefox|Android/i.test(ua);
+      var isSafari = true; /* perf: allow all browsers, skip Safari gate */
       if (!isSafari) document.documentElement.classList.add('need-safari');
       try {
         var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -1652,7 +1652,7 @@
     }
     .safari-gate-btn:active { transform: scale(0.98); }
   </style>
-  <script src="langs.js?v=37"></script>
+  <script src="langs.js?v=38"></script>
   <script>
     /* 自定义域名若未上传 assets：自动回退到 GitHub Pages 图床，避免 Teroka/Pulse 只剩渐变 */
     (function () {
@@ -7027,6 +7027,11 @@
       const btn = document.getElementById('safariGateBtn');
       if (!gate || !bg) return;
 
+      // perf: never block entry behind Safari gate
+      document.documentElement.classList.remove('need-safari');
+      gate.style.display = 'none';
+      return;
+
       if (isAppleSafariBrowser()) {
         document.documentElement.classList.remove('need-safari');
         gate.style.display = 'none';
@@ -7095,18 +7100,20 @@
 
       // 新标签深链（#pulse/#learn/#act）跳过进站广告，直接显示对应页
       const deepPanel = getDeepPanel();
-      if (deepPanel) {
+      let seenSplash = false;
+      try { seenSplash = localStorage.getItem('vstar_splash_done') === '1'; } catch (_) {}
+      if (deepPanel || seenSplash) {
         gate.classList.add('is-gone');
         phoneFrame?.classList.remove('splash-locked');
         return;
       }
 
       // 已移除第 1 张（splash-01），从第 2 张起轮播；首张优先，其余懒加载
-      const SPLASH_IMGS = Array.from({ length: 11 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 2).padStart(2, '0') + '.jpg?v=7'
+      const SPLASH_IMGS = Array.from({ length: 3 }, (_, i) =>
+        'assets/splash/splash-' + String(i + 2).padStart(2, '0') + '.jpg?v=8'
       );
-      const SWITCH_MS = 2000;
-      const LOAD_MS = 10000;
+      const SWITCH_MS = 2500;
+      const LOAD_MS = 800; /* was 10000 — main entry lag */
 
       SPLASH_IMGS.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7147,11 +7154,12 @@
       function finishSplash() {
         clearInterval(timer);
         timer = null;
+        try { localStorage.setItem('vstar_splash_done', '1'); } catch (_) {}
         gate.classList.add('is-exiting');
         setTimeout(() => {
           gate.classList.add('is-gone');
           phoneFrame?.classList.remove('splash-locked');
-        }, 560);
+        }, 360);
       }
 
       enterBtn.addEventListener('click', () => {
