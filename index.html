@@ -1752,7 +1752,7 @@
 
   <!-- 顶部品牌：Safari 门 / 进站广告共用，避免被 need-safari 隐藏 -->
   <div class="splash-lockup" id="splashBrand" aria-label="VirtualStarAI">
-    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=32" alt="VirtualStarAI" width="420" height="110" decoding="async" />
+    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=33" alt="VirtualStarAI" width="420" height="110" decoding="async" />
   </div>
   <!-- 进站广告：12 张轮播，点击半透明按钮后 loading 10 秒再进站 -->
   <div id="splashGate" class="splash-gate" role="dialog" aria-modal="true" aria-label="VirtualStarAI Welcome">
@@ -7090,14 +7090,16 @@
       return scheme + '://' + hostPath;
     }
 
-    function tryOpenInSafari() {
+    function tryOpenInSafari(opts) {
+      const quiet = !!(opts && opts.quiet);
       const safariUrl = buildSafariOpenUrl();
       const abs = location.href;
       try {
         // iOS / 部分环境：用 x-safari-http(s) 唤起系统 Safari（http 与 https 均可）
         location.href = safariUrl;
       } catch (_) {}
-      // 桌面 / 唤起失败时：复制链接并提示（弹窗本身不关闭）
+      if (quiet) return;
+      // 仅用户点击按钮时：桌面 / 唤起失败再复制链接并提示（弹窗本身不关闭）
       setTimeout(() => {
         if (!isAppleSafariBrowser()) {
           try {
@@ -7133,8 +7135,8 @@
       } catch (_) {}
 
       // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
-      const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=32'
+      const imgs = [2, 4, 6].map((n) =>
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=33'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7158,7 +7160,7 @@
         // 预热下一张
         ensureSlideBg(slides[(idx + 1) % slides.length]);
         slides[idx]?.classList.add('active');
-      }, 3000);
+      }, 4500);
 
       gate.addEventListener('click', (e) => e.stopPropagation());
       gate.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
@@ -7168,8 +7170,8 @@
         e.stopPropagation();
         tryOpenInSafari();
       });
-      // 首选尝试唤起 Safari（http/https）；失败则留在不可关闭弹窗
-      try { tryOpenInSafari(); } catch (_) {}
+      // 首选唤起 Safari：延后到首屏完成后再试，避免进页卡顿；失败仍留在不可关闭弹窗
+      setTimeout(() => { try { tryOpenInSafari({ quiet: true }); } catch (_) {} }, 1600);
     })();
 
     /* ===== 进站广告门：12 张 / 2 秒切换 → 半透明按钮 → loading 10 秒 ===== */
@@ -7197,57 +7199,64 @@
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=32'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=33'
       );
-      const SWITCH_MS = 2200;
+      const SWITCH_MS = 2800;
       const LOAD_MS = 10000; /* 点 Enter 后等待 10 秒再进主页 */
 
-      SPLASH_IMGS.forEach((src, i) => {
+      const makeSlide = (i, active) => {
+        const src = SPLASH_IMGS[i];
         const div = document.createElement('div');
-        div.className = 'splash-slide' + (i === 0 ? ' active' : '');
+        div.className = 'splash-slide' + (active ? ' active' : '');
+        div.dataset.idx = String(i);
         const img = document.createElement('img');
         img.alt = '';
         img.decoding = 'async';
+        img.loading = 'lazy';
         img.draggable = false;
         img.width = 900;
         img.height = 1955;
-        if (i === 0) {
-          img.src = src;
-          img.fetchPriority = 'high';
-        } else {
-          img.dataset.src = src;
-        }
+        img.dataset.src = src;
         div.appendChild(img);
         slidesEl.appendChild(div);
-      });
-      const slideImgs = () => slidesEl.querySelectorAll('img');
+        return div;
+      };
+      const getSlide = (i) => slidesEl.querySelector('.splash-slide[data-idx="' + i + '"]');
       const warmSplash = (i) => {
-        const img = slideImgs()[i];
+        let div = getSlide(i);
+        if (!div) div = makeSlide(i, false);
+        const img = div.querySelector('img');
         if (img && img.dataset.src && !img.getAttribute('src')) {
           img.src = img.dataset.src;
           delete img.dataset.src;
         }
       };
       const coolSplash = (i) => {
-        const img = slideImgs()[i];
+        const div = getSlide(i);
+        const img = div && div.querySelector('img');
         if (!img || !img.getAttribute('src')) return;
         if (!img.dataset.src) img.dataset.src = img.currentSrc || img.src;
         img.removeAttribute('src');
       };
 
+      // 首屏只挂第 1 张，下一张空闲时再预热
+      makeSlide(0, true);
+      warmSplash(0);
+      const firstImg = getSlide(0)?.querySelector('img');
+      if (firstImg) { firstImg.loading = 'eager'; firstImg.fetchPriority = 'high'; }
+      setTimeout(() => warmSplash(1), 700);
+
       let idx = 0;
       const slides = () => slidesEl.querySelectorAll('.splash-slide');
       let timer = setInterval(() => {
-        const list = slides();
-        if (!list.length) return;
         const prev = idx;
-        list[prev]?.classList.remove('active');
-        idx = (idx + 1) % list.length;
+        getSlide(prev)?.classList.remove('active');
+        idx = (idx + 1) % SPLASH_IMGS.length;
         warmSplash(idx);
-        warmSplash((idx + 1) % list.length);
-        list[idx]?.classList.add('active');
-        // 卸掉上上一张，降低解码/内存压力
-        if (list.length > 2) coolSplash((prev + list.length - 1) % list.length);
+        warmSplash((idx + 1) % SPLASH_IMGS.length);
+        getSlide(idx)?.classList.add('active');
+        // 卸掉更早的一张，降低解码/内存压力
+        coolSplash((prev + SPLASH_IMGS.length - 1) % SPLASH_IMGS.length);
       }, SWITCH_MS);
 
       function finishSplash() {
@@ -7302,9 +7311,9 @@
         if (deepPanel) showPanel(deepPanel);
       };
       if ('requestIdleCallback' in window) {
-        requestIdleCallback(bootHeavy, { timeout: 800 });
+        requestIdleCallback(bootHeavy, { timeout: 1800 });
       } else {
-        setTimeout(bootHeavy, 50);
+        setTimeout(bootHeavy, 400);
       }
     });
   </script>
