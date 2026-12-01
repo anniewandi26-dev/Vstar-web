@@ -1708,7 +1708,7 @@
     }
     .safari-gate-btn:active { transform: scale(0.98); }
   </style>
-  <script src="langs.js?v=38"></script>
+  <script src="langs.js?v=39"></script>
   <script>
     /* 自定义域名若未上传 assets：自动回退到 GitHub Pages 图床，避免 Teroka/Pulse 只剩渐变 */
     (function () {
@@ -1752,7 +1752,7 @@
 
   <!-- 顶部品牌：Safari 门 / 进站广告共用，避免被 need-safari 隐藏 -->
   <div class="splash-lockup" id="splashBrand" aria-label="VirtualStarAI">
-    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=33" alt="VirtualStarAI" width="420" height="110" decoding="async" />
+    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=34" alt="VirtualStarAI" width="420" height="110" decoding="async" />
   </div>
   <!-- 进站广告：12 张轮播，点击半透明按钮后 loading 10 秒再进站 -->
   <div id="splashGate" class="splash-gate" role="dialog" aria-modal="true" aria-label="VirtualStarAI Welcome">
@@ -5052,11 +5052,11 @@
       return hit ? hit.code : 'en';
     }
 
-    const LANG_IP_CACHE_KEY = 'vstar_lang_ip_cache_v4';
+    const LANG_IP_CACHE_KEY = 'vstar_lang_ip_cache_v5';
     const LANG_IP_TTL_MS = 6 * 60 * 60 * 1000;
     // 清掉旧版错误缓存，避免内容语言锁死
     try {
-      ['vstar_lang_ip_cache', 'vstar_lang_ip_cache_v3'].forEach((k) => localStorage.removeItem(k));
+      ['vstar_lang_ip_cache', 'vstar_lang_ip_cache_v3', 'vstar_lang_ip_cache_v4'].forEach((k) => localStorage.removeItem(k));
     } catch (_) {}
 
     function readLangIpCache() {
@@ -5086,14 +5086,7 @@
       const tz = tzCode || null;
       const nav = navCode || null;
       const pre = document.documentElement.getAttribute('data-pre-lang') || null;
-      // IP 与时区一致 → 最可信
-      if (ip && tz && ip === tz) return ip;
-      // 强地区语：时区/预标优先于错误英文 IP
-      if (tz && STRONG_TZ_LANGS.includes(tz) && (!ip || ip === 'en')) return tz;
-      if (pre && STRONG_TZ_LANGS.includes(pre) && (!ip || ip === 'en')) return pre;
-      // 明确的非英文 IP 采用
-      if (ip && ip !== 'en') return ip;
-      if (ip === 'en' && tz && STRONG_TZ_LANGS.includes(tz)) return tz;
+      // 本版要求：语言跟 IP 走；有 IP 结果就用 IP
       if (ip) return ip;
       if (tz) return tz;
       if (pre) return pre;
@@ -5107,9 +5100,15 @@
 
       const tryOnce = async (url, pick, asText) => {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 900);
+        const timer = setTimeout(() => ctrl.abort(), 2800);
         try {
-          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', mode: 'cors' });
+          const res = await fetch(url, {
+            signal: ctrl.signal,
+            cache: 'no-store',
+            mode: 'cors',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+          });
           if (!res.ok) return null;
           if (asText) return pick(await res.text());
           return pick(await res.json());
@@ -5122,8 +5121,17 @@
 
       const probes = [
         tryOnce('https://api.country.is/', (d) => langFromCountryCode(d && d.country), false),
-        tryOnce('https://ipwho.is/', (d) => langFromCountryCode(d && (d.country_code || d.countryCode)), false),
+        tryOnce('https://ipwho.is/', (d) => {
+          if (!d || d.success === false) return null;
+          return langFromCountryCode(d.country_code || d.countryCode);
+        }, false),
         tryOnce('https://get.geojs.io/v1/ip/country.json', (d) => langFromCountryCode(d && (d.country || d.country_code)), false),
+        tryOnce('https://api.ip.sb/geoip', (d) => langFromCountryCode(d && (d.country_code || d.countryCode || d.country)), false),
+        tryOnce('https://ipapi.co/json/', (d) => {
+          if (!d || d.error) return null;
+          return langFromCountryCode(d.country_code || d.country);
+        }, false),
+        tryOnce('https://freeipapi.com/api/json', (d) => langFromCountryCode(d && (d.countryCode || d.country_code)), false),
         tryOnce('https://www.cloudflare.com/cdn-cgi/trace', (text) => {
           const m = String(text || '').match(/(?:^|\n)loc=([A-Z]{2})(?:\n|$)/i);
           return m ? langFromCountryCode(m[1]) : null;
@@ -5134,23 +5142,22 @@
       await new Promise((resolve) => {
         let left = probes.length;
         let settled = false;
-        const maybeDone = () => {
-          // 已有非 en 票或全部结束
+        const finish = () => {
           if (settled) return;
-          if (votes.some((c) => c && c !== 'en') || left <= 0) {
-            settled = true;
-            resolve();
-          }
+          settled = true;
+          resolve();
         };
-        setTimeout(() => { if (!settled) { settled = true; resolve(); } }, 1000);
+        // 最多等 3.2s；有 2 票非 en 或全部结束即可
+        setTimeout(finish, 3200);
         probes.forEach((p) => {
           Promise.resolve(p).then((code) => {
             if (code) votes.push(code);
             left -= 1;
-            maybeDone();
+            const nonEn = votes.filter((c) => c && c !== 'en');
+            if (nonEn.length >= 2 || left <= 0) finish();
           }).catch(() => {
             left -= 1;
-            maybeDone();
+            if (left <= 0) finish();
           });
         });
       });
@@ -5159,21 +5166,22 @@
       if (votes.length) {
         const score = {};
         votes.forEach((c) => {
-          score[c] = (score[c] || 0) + (c === 'en' ? 1 : 3);
-          if (tzGuess && c === tzGuess) score[c] += 2;
-          if (pre && c === pre) score[c] += 2;
+          score[c] = (score[c] || 0) + (c === 'en' ? 1 : 4);
+          if (tzGuess && c === tzGuess) score[c] += 1;
+          if (pre && c === pre) score[c] += 1;
         });
-        ipBest = Object.keys(score).sort((a, b) => score[b] - score[a])[0];
+        ipBest = Object.keys(score).sort((a, b) => score[b] - score[a])[0] || null;
       }
       return pickBestLang(ipBest, tzGuess, navGuess);
     }
-
     async function detectAndApplyLangByIP() {
       const code = await detectLangByIP();
       writeLangIpCache(code);
       if (code) {
         lang = code;
+        rebuildLangPack(lang);
         applyI18n();
+        try { applySafariGateI18n(lang); } catch (_) {}
       }
     }
 
@@ -5202,6 +5210,7 @@
           lang = code;
           rebuildLangPack(lang);
           applyI18n();
+          try { applySafariGateI18n(lang); } catch (_) {}
           if (needsRuntimeTranslate()) {
             await ensureLangPackFilled(lang, { priority: true, force: changed });
             if (lang === code) {
@@ -7136,7 +7145,7 @@
 
       // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
       const imgs = [2, 4, 6].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=33'
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=34'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7199,7 +7208,7 @@
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=33'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=34'
       );
       const SWITCH_MS = 2800;
       const LOAD_MS = 10000; /* 点 Enter 后等待 10 秒再进主页 */
