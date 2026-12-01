@@ -7269,7 +7269,7 @@
           phoneFrame?.classList.remove('splash-locked');
           // 进站后清空开屏图，释放 GPU/内存
           try {
-            slideImgs().forEach((img) => {
+            slidesEl.querySelectorAll('img').forEach((img) => {
               img.removeAttribute('src');
               delete img.dataset.src;
             });
