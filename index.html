@@ -15,7 +15,7 @@
     /* 尽早判定：非 Safari 则锁定；并按时区预标语言，避免首屏卡英文 */
     (function () {
       var ua = navigator.userAgent || '';
-      var isSafari = true; /* allow all browsers so page can open */
+      var isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|Edg\/|OPR\/|Firefox|Android/i.test(ua);
       if (!isSafari) document.documentElement.classList.add('need-safari');
       try {
         var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -1674,6 +1674,15 @@
       color: transparent;
       filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.5));
     }
+    .safari-gate-card .sg-note {
+      margin: -0.25rem 0 0.7rem;
+      font-size: 0.58rem;
+      line-height: 1.35;
+      color: rgba(167, 139, 250, 0.42);
+      letter-spacing: 0.01em;
+      opacity: 0.72;
+      filter: blur(0.15px);
+    }
     .safari-gate-card .sg-body {
       margin: 0 0 0.65rem;
       font-size: 0.72rem;
@@ -1735,14 +1744,15 @@
     <div class="safari-gate-veil" aria-hidden="true"></div>
     <div class="safari-gate-card">
       <h2 id="safariGateTitle" data-i18n="safari_gate_title">VirtualStarAI · 请用 Safari 打开</h2>
-      <p class="sg-body" data-i18n="safari_gate_body">VirtualStarAI 是全球 AI 虚拟人 IP 众筹与收益分成平台。使用 Safari 打开本页，可更顺畅地浏览项目、复制收款地址，并获得更完整的彩色视觉体验。</p>
-      <button type="button" id="safariGateBtn" class="safari-gate-btn" data-i18n="safari_gate_btn">使用 Safari 打开 VirtualStarAI</button>
+      <p class="sg-body" data-i18n="safari_gate_body">VirtualStarAI 是全球 AI 虚拟人 IP 众筹与收益分成平台。使用 Safari 浏览器打开此页面，可以更有效地操作，并获得更附加的彩色观感。</p>
+      <p class="sg-note" data-i18n="safari_gate_note">此页面在 Safari 浏览器中打开后，网站即可正常运行。</p>
+      <button type="button" id="safariGateBtn" class="safari-gate-btn" data-i18n="safari_gate_btn">使用 Safari 浏览器打开</button>
     </div>
   </div>
 
   <!-- 顶部品牌：Safari 门 / 进站广告共用，避免被 need-safari 隐藏 -->
   <div class="splash-lockup" id="splashBrand" aria-label="VirtualStarAI">
-    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=31" alt="VirtualStarAI" width="420" height="110" decoding="async" />
+    <img class="sl-logo" src="assets/logo-splash-lockup.png?v=32" alt="VirtualStarAI" width="420" height="110" decoding="async" />
   </div>
   <!-- 进站广告：12 张轮播，点击半透明按钮后 loading 10 秒再进站 -->
   <div id="splashGate" class="splash-gate" role="dialog" aria-modal="true" aria-label="VirtualStarAI Welcome">
@@ -3163,9 +3173,9 @@
         fund_cta_eth: '展开并复制 ETH',
         fund_cta_hero: '支助技术人才 · 查看收款地址',
         safari_gate_title: 'VirtualStarAI · 请用 Safari 打开',
-        safari_gate_body: 'VirtualStarAI 是全球 AI 虚拟人 IP 众筹与收益分成平台。使用 Safari 打开本页，可更顺畅地浏览项目、复制收款地址，并获得更完整的彩色视觉体验。',
-        safari_gate_note: '在 Safari 中打开后，孵化市场、支付指引与多语言内容即可正常运行，此提示将保持隐藏。',
-        safari_gate_btn: '使用 Safari 打开 VirtualStarAI',
+        safari_gate_body: 'VirtualStarAI 是全球 AI 虚拟人 IP 众筹与收益分成平台。使用 Safari 浏览器打开此页面，可以更有效地操作，并获得更附加的彩色观感。',
+        safari_gate_note: '此页面在 Safari 浏览器中打开后，网站即可正常运行。',
+        safari_gate_btn: '使用 Safari 浏览器打开',
         fund_live: 'LIVE · 每小时更新',
         fund_raised_label: '已筹款',
         fund_goal_label: '目标',
@@ -3440,9 +3450,9 @@
         fund_cta_eth: 'Expand & copy ETH',
         fund_cta_hero: 'Support builders · see addresses',
         safari_gate_title: 'VirtualStarAI · Open in Safari',
-        safari_gate_body: 'VirtualStarAI is a global AI virtual-IP crowdfunding & revenue-sharing platform. Open in Safari for smoother project browsing, address copy, and the full colorful visual experience.',
-        safari_gate_note: 'After opening in Safari, the marketplace, payment guide, and multilingual pages run normally — and this notice stays hidden.',
-        safari_gate_btn: 'Open VirtualStarAI in Safari',
+        safari_gate_body: 'VirtualStarAI is a global AI virtual-IP crowdfunding & revenue-sharing platform. Open this page in Safari for more effective operation and a richer, more colorful visual experience.',
+        safari_gate_note: 'Once opened in Safari, this site runs normally.',
+        safari_gate_btn: 'Open in Safari',
         fund_live: 'LIVE · updates hourly',
         fund_raised_label: 'Raised',
         fund_goal_label: 'Goal',
@@ -3686,7 +3696,7 @@
       toast_bad_tier: '有効な支援ティアを選んでください', toast_need_method: '先に支払いネットワークを選んでください',
       toast_need_tx: 'トランザクションハッシュを入力してください',
       safari_gate_title: 'VirtualStarAI · Safariで開く', safari_gate_btn: 'Safariで VirtualStarAI を開く',
-      safari_gate_body: 'VirtualStarAIはグローバルなAI仮想人IPのクラウドファンディングと収益分配プラットフォームです。Safariで開くと、閲覧・アドレスコピー・色彩表現がよりスムーズです。',
+      safari_gate_body: 'VirtualStarAIはグローバルなAI仮想人IPのクラウドファンディングと収益分配プラットフォームです。Safariで開くと、操作がより快適になり、より豊かな色彩体験が得られます。',
       stat_1: '世界累計孵化資金', stat_2: '64カ国の支援者', stat_3: '孵化 / 商業化中の仮想人', stat_4: '精算サイクル', stat_4_val: '四半期',
       faq_title: 'FAQ', road_title: 'プロダクトとエコシステムのロードマップ', partners_title: '入居クリエイタースタジオ',
       trends_title: '仮想人領域の将来トレンド', trends_sub: '支援者と創作者向け15本のブリーフ（業界ノートであり投資助言ではありません）',
@@ -4266,7 +4276,7 @@
       return tmp.innerHTML;
     }
 
-    const SAFARI_GATE_I18N_KEYS = ['safari_gate_title', 'safari_gate_body', 'safari_gate_btn'];
+    const SAFARI_GATE_I18N_KEYS = ['safari_gate_title', 'safari_gate_body', 'safari_gate_note', 'safari_gate_btn'];
 
     function setSafariGateText(map) {
       SAFARI_GATE_I18N_KEYS.forEach((key) => {
@@ -4280,13 +4290,15 @@
       const use = code || lang || 'en';
       const zhPack = {
         safari_gate_title: i18n.zh?.safari_gate_title || 'VirtualStarAI · 请用 Safari 打开',
-        safari_gate_body: i18n.zh?.safari_gate_body || '',
-        safari_gate_btn: i18n.zh?.safari_gate_btn || '使用 Safari 打开 VirtualStarAI',
+        safari_gate_body: i18n.zh?.safari_gate_body || 'VirtualStarAI 是全球 AI 虚拟人 IP 众筹与收益分成平台。使用 Safari 浏览器打开此页面，可以更有效地操作，并获得更附加的彩色观感。',
+        safari_gate_note: i18n.zh?.safari_gate_note || '此页面在 Safari 浏览器中打开后，网站即可正常运行。',
+        safari_gate_btn: i18n.zh?.safari_gate_btn || '使用 Safari 浏览器打开',
       };
       const enPack = {
         safari_gate_title: i18n.en?.safari_gate_title || 'VirtualStarAI · Open in Safari',
-        safari_gate_body: i18n.en?.safari_gate_body || '',
-        safari_gate_btn: i18n.en?.safari_gate_btn || 'Open VirtualStarAI in Safari',
+        safari_gate_body: i18n.en?.safari_gate_body || 'VirtualStarAI is a global AI virtual-IP crowdfunding & revenue-sharing platform. Open this page in Safari for more effective operation and a richer, more colorful visual experience.',
+        safari_gate_note: i18n.en?.safari_gate_note || 'Once opened in Safari, this site runs normally.',
+        safari_gate_btn: i18n.en?.safari_gate_btn || 'Open in Safari',
       };
       if (use === 'zh' || use === 'zh-TW') {
         setSafariGateText(zhPack);
@@ -7106,10 +7118,6 @@
       const btn = document.getElementById('safariGateBtn');
       if (!gate || !bg) return;
 
-      // allow all browsers so page can open
-      document.documentElement.classList.remove('need-safari');
-      gate.style.display = 'none';
-      return;
 
       if (isAppleSafariBrowser()) {
         document.documentElement.classList.remove('need-safari');
@@ -7126,7 +7134,7 @@
 
       // 背景图：先只挂第 1 张，其余按切换懒加载，降低首屏卡顿
       const imgs = [2, 3, 4, 5, 6, 7].map((n) =>
-        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=31'
+        'assets/splash/splash-' + String(n).padStart(2, '0') + '.jpg?v=32'
       );
       imgs.forEach((src, i) => {
         const div = document.createElement('div');
@@ -7160,7 +7168,8 @@
         e.stopPropagation();
         tryOpenInSafari();
       });
-      // 不再自动跳转 Safari：避免进页卡顿；由用户点击按钮触发
+      // 首选尝试唤起 Safari（http/https）；失败则留在不可关闭弹窗
+      try { tryOpenInSafari(); } catch (_) {}
     })();
 
     /* ===== 进站广告门：12 张 / 2 秒切换 → 半透明按钮 → loading 10 秒 ===== */
@@ -7188,7 +7197,7 @@
 
       // 12 张开屏：轻量图 + 短等待；只预热当前/下一张，进站后立刻卸图防卡顿
       const SPLASH_IMGS = Array.from({ length: 12 }, (_, i) =>
-        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=31'
+        'assets/splash/splash-' + String(i + 1).padStart(2, '0') + '.jpg?v=32'
       );
       const SWITCH_MS = 2200;
       const LOAD_MS = 10000; /* 点 Enter 后等待 10 秒再进主页 */
